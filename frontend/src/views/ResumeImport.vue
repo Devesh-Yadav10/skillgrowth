@@ -2,10 +2,13 @@
 import { ElMessage } from 'element-plus'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 
 import { api } from '../api'
+import { showApiError } from '../llmError'
 
 const { t } = useI18n()
+const router = useRouter()
 
 const extracting = ref(false)
 const registering = ref(false)
@@ -47,7 +50,7 @@ async function extract() {
     selfPr.value = result.self_pr || ''
     selfPrInclude.value = !!selfPr.value.trim()
   } catch (err) {
-    ElMessage.error(t('resumeImport.extractError', { error: err.message }))
+    showApiError(err, t('resumeImport.extractError', { error: err.message }), router)
   } finally {
     extracting.value = false
   }

@@ -428,7 +428,10 @@ how much data you have.
   stored: gender, dependents, commute time, the "requests" column, and
   motivation for applying — each varies per application or is sensitive
   enough that a portable career record shouldn't hold it, so the uploaded
-  template is expected to leave those for you to fill in by hand.
+  template is expected to leave those for you to fill in by hand. No
+  template yet? **Use the sample template** adds a bundled one (personal
+  info table, history, certifications, Self PR, and a blank motivation
+  section to fill in by hand) so you can generate a rirekisho right away.
 
 ## AI Career Support
 
@@ -528,7 +531,8 @@ Split into five tabs — Appearance, LLM Connection, Data Management,
 Extensions, and About — since the flat list of cards this used to be had grown long
 enough to be hard to scan.
 
-- **Appearance** — language (English/Japanese), theme (System/Light/Dark),
+- **Appearance** — language (English/Japanese; until you pick one, it follows
+  the browser's language), theme (System/Light/Dark),
   and an accent color picked from the app's 8-hue palette. All three are
   instant, client-side only (`localStorage`), and independent of each
   other — picking dark mode doesn't reset your accent color, and vice

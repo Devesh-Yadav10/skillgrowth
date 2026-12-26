@@ -1,4 +1,5 @@
 from datetime import date, datetime, timezone
+from urllib.parse import quote
 
 from fastapi import HTTPException
 from sqlmodel import Session, func, select
@@ -208,3 +209,12 @@ def validate_section_formats(section_formats: dict[str, str], choices: dict[str,
 
 def text_block(**fields: str) -> str:
     return "\n".join(f"{key}: {value}" for key, value in fields.items() if value)
+
+
+def attachment_headers(filename: str) -> dict[str, str]:
+    """Content-Disposition for a download whose name may be non-ASCII (a
+    template named in Japanese): HTTP headers are latin-1, so a raw name
+    crashed the response with a 500. An ASCII fallback plus RFC 5987
+    filename* keeps the real name in every current browser."""
+    fallback = filename.encode("ascii", "replace").decode().replace("?", "_").replace('"', "_")
+    return {"Content-Disposition": f"attachment; filename=\"{fallback}\"; filename*=UTF-8''{quote(filename)}"}

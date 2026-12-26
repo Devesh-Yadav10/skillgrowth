@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
 import { api } from '../api'
+import { showApiError } from '../llmError'
 
 const { t, locale } = useI18n()
 const router = useRouter()
@@ -97,7 +98,7 @@ async function fetchGuidance() {
   try {
     guidance.value = await api.getGrowthGuidance()
   } catch (e) {
-    ElMessage.error(t('ai.guidanceError', { error: e.message }))
+    showApiError(e, t('ai.guidanceError', { error: e.message }), router)
   } finally {
     loadingGuidance.value = false
   }
@@ -114,7 +115,7 @@ async function runGapCheck() {
   try {
     gapResult.value = await api.gapCheck(jobDescription.value)
   } catch (e) {
-    ElMessage.error(t('ai.gapCheckError', { error: e.message }))
+    showApiError(e, t('ai.gapCheckError', { error: e.message }), router)
   } finally {
     checking.value = false
   }

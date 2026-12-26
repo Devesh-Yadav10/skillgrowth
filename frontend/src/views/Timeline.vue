@@ -44,6 +44,13 @@ function typeDisplayLabel(type) {
   return type.translation_key ? t('learning.' + type.translation_key) : type.label
 }
 
+// A learning activity stores its type as the label text at creation time
+// (not a foreign key), so look the type up by label to get its display name.
+function learningTypeLabel(learning) {
+  const type = activityTypes.value.find((candidate) => candidate.label === learning.activity_type)
+  return type ? typeDisplayLabel(type) : learning.activity_type
+}
+
 const selectedTypeIsProtected = computed(
   () => activityTypes.value.find((type) => type.label === form.activity_type)?.is_protected ?? false
 )
@@ -470,7 +477,12 @@ const monthGroups = computed(() => {
                 </el-button>
               </div>
             </div>
-            <p>{{ entry.raw_input || t('timeline.image') }}</p>
+            <div v-if="learningByEvidenceId[entry.id]" class="entry-learning">
+              <p class="entry-learning-type">{{ learningTypeLabel(learningByEvidenceId[entry.id]) }}</p>
+              <p class="entry-learning-title">{{ learningByEvidenceId[entry.id].title }}</p>
+              <p v-if="learningByEvidenceId[entry.id].notes" class="entry-text">{{ learningByEvidenceId[entry.id].notes }}</p>
+            </div>
+            <p v-else class="entry-text">{{ entry.raw_input || t('timeline.image') }}</p>
             <p v-if="learningByEvidenceId[entry.id]?.activity_date" class="entry-activity-date">
               {{ t('timeline.activityDate', { date: formatDate(learningByEvidenceId[entry.id].activity_date) }) }}
             </p>
@@ -612,6 +624,23 @@ const monthGroups = computed(() => {
 .cert-only-toggle {
   display: block;
   margin-bottom: 1rem;
+}
+
+.entry-text {
+  white-space: pre-line;
+}
+
+.entry-learning p {
+  margin: 0.25rem 0 0;
+}
+
+.entry-learning-type {
+  color: var(--ink-secondary);
+  font-size: 0.85rem;
+}
+
+.entry-learning-title {
+  font-weight: 600;
 }
 
 .entry-activity-date {

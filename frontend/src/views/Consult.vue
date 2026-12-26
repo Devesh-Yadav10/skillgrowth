@@ -17,6 +17,7 @@ const loading = ref(true)
 const newMessage = ref('')
 const sending = ref(false)
 const sendError = ref('')
+const sendErrorIsLlm = ref(false)
 const threadEl = ref(null)
 
 async function scrollToBottom() {
@@ -49,6 +50,7 @@ async function send() {
   if (!content || sending.value) return
 
   sendError.value = ''
+  sendErrorIsLlm.value = false
   sending.value = true
   messages.value.push({
     id: `pending-${Date.now()}`,
@@ -66,6 +68,7 @@ async function send() {
     await scrollToBottom()
   } catch (e) {
     sendError.value = e.message
+    sendErrorIsLlm.value = !!e.llmUnavailable
   } finally {
     sending.value = false
   }
@@ -99,11 +102,13 @@ async function removeSession() {
 
     <el-alert
       v-if="sendError"
-      :title="t('ai.consultError', { error: sendError })"
+      :title="sendErrorIsLlm ? sendError : t('ai.consultError', { error: sendError })"
       type="error"
       :closable="false"
       class="consult-error"
-    />
+    >
+      <router-link v-if="sendErrorIsLlm" to="/settings">{{ t('common.goToSettings') }}</router-link>
+    </el-alert>
 
     <div class="consult-input-row">
       <el-input

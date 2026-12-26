@@ -1,3 +1,5 @@
+import { i18n } from './i18n'
+
 // Thrown when the server couldn't be reached at all (fetch itself rejects),
 // as opposed to an error response — the offline queue (offlineQueue.js)
 // only holds on to a submission in this case.
@@ -13,12 +15,18 @@ async function request(path, options = {}) {
   } catch (e) {
     throw new NetworkError(e.message)
   }
-  if (!res.ok) {
-    const err = new Error(await errorMessage(res))
-    err.status = res.status
-    throw err
-  }
+  if (!res.ok) throw await responseError(res)
   return res.status === 204 ? null : res.json()
+}
+
+// The backend answers 502 only when the configured LLM couldn't be reached
+// (app/main.py); its raw detail is provider noise, so replace it with a
+// message that points the user at Settings.
+async function responseError(res) {
+  const err = new Error(res.status === 502 ? i18n.global.t('common.llmUnavailable') : await errorMessage(res))
+  err.status = res.status
+  if (res.status === 502) err.llmUnavailable = true
+  return err
 }
 
 async function errorMessage(res) {
@@ -33,17 +41,13 @@ async function errorMessage(res) {
 
 async function requestForm(path, form) {
   const res = await fetch(`/api${path}`, { method: 'POST', body: form })
-  if (!res.ok) {
-    throw new Error(await errorMessage(res))
-  }
+  if (!res.ok) throw await responseError(res)
   return res.json()
 }
 
 async function requestBlob(path, options = {}) {
   const res = await fetch(`/api${path}`, options)
-  if (!res.ok) {
-    throw new Error(await errorMessage(res))
-  }
+  if (!res.ok) throw await responseError(res)
   return res.blob()
 }
 
@@ -145,6 +149,7 @@ export const api = {
     form.append('file', file)
     return requestForm('/rirekisho-templates', form)
   },
+  addSampleRirekishoTemplate: () => request('/rirekisho-templates/sample', { method: 'POST' }),
   updateRirekishoTemplate: (id, payload) =>
     request(`/rirekisho-templates/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   deleteRirekishoTemplate: (id) => request(`/rirekisho-templates/${id}`, { method: 'DELETE' }),

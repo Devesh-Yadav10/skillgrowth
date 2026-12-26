@@ -112,6 +112,7 @@ const photoUrl = computed(() =>
 )
 
 const rirekishoTemplates = ref([])
+const addingSampleRirekisho = ref(false)
 const loadingRirekishoTemplates = ref(true)
 const newRirekishoTemplateName = ref('')
 const newRirekishoTemplateFile = ref(null)
@@ -196,6 +197,19 @@ async function removePhoto() {
 
 function handleRirekishoTemplateFileChange(uploadFile) {
   newRirekishoTemplateFile.value = uploadFile.raw
+}
+
+async function addSampleRirekishoTemplate() {
+  addingSampleRirekisho.value = true
+  try {
+    const template = await api.addSampleRirekishoTemplate()
+    rirekishoTemplates.value.unshift(template)
+    ElMessage.success(t('rirekisho.sampleAdded'))
+  } catch (e) {
+    ElMessage.error(t('export.resumeTemplateUploadError', { error: e.message }))
+  } finally {
+    addingSampleRirekisho.value = false
+  }
 }
 
 async function uploadRirekishoTemplate() {
@@ -934,8 +948,12 @@ async function selectSelfPR(pr) {
 
     <el-empty
       v-if="!loadingRirekishoTemplates && rirekishoTemplates.length === 0"
-      :description="t('export.resumeTemplateEmpty')"
-    />
+      :description="t('rirekisho.sampleHint')"
+    >
+      <el-button type="primary" :loading="addingSampleRirekisho" @click="addSampleRirekishoTemplate">
+        {{ t('rirekisho.useSample') }}
+      </el-button>
+    </el-empty>
 
     <el-card v-for="tpl in rirekishoTemplates" :key="tpl.id" shadow="never" class="template-card">
       <template #header>

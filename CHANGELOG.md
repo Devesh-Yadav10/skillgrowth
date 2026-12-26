@@ -11,6 +11,9 @@ commit as the change, moved into a dated section when a release is cut).
 
 ### Added
 
+- Rirekisho: **Use the sample template** adds a bundled template, so a
+  rirekisho can be generated without authoring a tagged `.docx` first
+  (`POST /api/rirekisho-templates/sample`).
 - Skills: the edit dialog has a **Projects used** picker, so the projects a
   skill's experience years are computed from can be fixed after the fact
   (`GET`/`PUT /api/skills/{id}/projects`).
@@ -59,6 +62,8 @@ commit as the change, moved into a dated section when a release is cut).
 
 ### Changed
 
+- The UI language now starts from the browser's language (Japanese if it
+  is Japanese) until you choose one in Settings, instead of always English.
 - Sidebar nav text is slightly larger (15px) with a little more vertical
   spacing between rows, and the icon and name at the top of the sidebar
   now link back to the Dashboard.
@@ -78,6 +83,19 @@ commit as the change, moved into a dated section when a release is cut).
 
 ### Fixed
 
+- Generating a resume, Markdown resume or rirekisho from a template with a
+  non-ASCII name (e.g. Japanese) failed with a 500 error.
+- Element Plus' own texts (dialog buttons, empty tables, date pickers)
+  stayed in English with the UI set to Japanese.
+- The page's `lang` attribute stayed `en` in Japanese, and dialogs with a
+  fixed width ran off the screen on phones.
+- The rirekisho tag hint on the Resume page failed to render (an unescaped
+  `{{ tag }}` broke the translation message).
+- The Activity feed showed certification/learning entries as one run-on
+  line with the internal type key (`種別: certification タイトル: …`); they
+  now show the type's name and the title, and line breaks are kept.
+- LLM failures surfaced the raw English server error; they now say the LLM
+  couldn't be reached, in the UI language, with a link to Settings.
 - Activity: the "jump to month" list and its counts cut months in UTC
   while the feed's headings use your local time, so (in Japan) anything
   recorded between midnight and 9 a.m. on the 1st sat under one month's

@@ -1283,6 +1283,14 @@ box) when `photo_path` is set, or an empty string tag when it isn't;
 same paragraph-substitution requirement as the resume's subdoc tags
 above, and the same failure mode if written as plain `{{ tag }}` instead).
 
+`POST /api/rirekisho-templates/sample` stores a bundled template built by
+`app/rirekisho_sample.py` with python-docx at request time (not a binary
+checked into the repo, so it's reviewable in a diff and uses exactly this
+tag set), through the same storage path as an upload. Generated downloads
+use `services.attachment_headers()` — an ASCII fallback plus RFC 5987
+`filename*` — since template names are user text and a raw non-ASCII name
+in a latin-1 header crashed the response.
+
 `history` is built by `app/rirekisho_builder.py::_history_rows`, not
 `gather_resume_context`'s `education`/`employment` — those are
 pre-formatted into period strings for the resume's prose sections, but a

@@ -10,7 +10,7 @@ from sqlmodel import Session, select
 from app.db import RESUME_TEMPLATE_DIR, get_session
 from app.models import ResumeTemplate
 from app.resume_docx import SECTION_FORMAT_CHOICES, render_resume_docx
-from app.services import select_only, validate_section_formats
+from app.services import attachment_headers, select_only, validate_section_formats
 
 router = APIRouter(prefix="/api/resume-templates", tags=["resume_templates"])
 
@@ -90,5 +90,5 @@ def generate_resume_docx(template_id: str, session: Session = Depends(get_sessio
     return StreamingResponse(
         iter([content]),
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers=attachment_headers(filename),
     )

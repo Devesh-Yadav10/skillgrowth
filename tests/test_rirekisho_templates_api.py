@@ -100,3 +100,51 @@ def test_backup_import_restores_template(client, sample_rirekisho_docx_bytes):
     assert restored[0]["name"] == "Original"
     # is_selected is deliberately never imported (same as resume_templates).
     assert restored[0]["is_selected"] is False
+
+
+def _all_text(doc) -> str:
+    parts = [p.text for p in doc.paragraphs]
+    for table in doc.tables:
+        for row in table.rows:
+            parts.extend(cell.text for cell in row.cells)
+    return "\n".join(parts)
+
+
+def test_sample_template_is_added_and_selected_when_first(client):
+    resp = client.post("/api/rirekisho-templates/sample")
+
+    assert resp.status_code == 200
+    templates = client.get("/api/rirekisho-templates").json()
+    assert len(templates) == 1
+    assert templates[0]["is_selected"] is True
+
+
+def test_sample_template_generates_with_personal_info_and_history(client):
+    template = client.post("/api/rirekisho-templates/sample").json()
+    client.put("/api/personal-info", json={"name": "山田 太郎", "email": "sample@sample.com"})
+    client.post("/api/profile/employment", json={"company": "Example Corp", "start_date": "2020-04-01"})
+    client.post("/api/learning", json={"activity_type": "certification", "title": "基本情報技術者"})
+
+    resp = client.post(f"/api/rirekisho-templates/{template['id']}/generate")
+
+    assert resp.status_code == 200
+    text = _all_text(Document(BytesIO(resp.content)))
+    assert "履歴書" in text
+    assert "山田 太郎" in text
+    assert "sample@sample.com" in text
+    assert "Example Corp" in text
+    assert "基本情報技術者" in text
+    assert "{{" not in text  # every tag was filled
+
+
+def test_generate_with_japanese_template_name_keeps_name_in_header(client, sample_rirekisho_docx_bytes):
+    # A non-ASCII name used to crash the download with a 500 (latin-1 header).
+    template = _upload(client, sample_rirekisho_docx_bytes, name="自分用 履歴書").json()
+
+    resp = client.post(f"/api/rirekisho-templates/{template['id']}/generate")
+
+    assert resp.status_code == 200
+    assert (
+        "filename*=UTF-8''rirekisho-%E8%87%AA%E5%88%86%E7%94%A8_%E5%B1%A5%E6%AD%B4%E6%9B%B8.docx"
+        in (resp.headers["content-disposition"])
+    )

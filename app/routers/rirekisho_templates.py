@@ -9,7 +9,8 @@ from sqlmodel import Session, select
 from app.db import RIREKISHO_TEMPLATE_DIR, get_session
 from app.models import RirekishoTemplate
 from app.rirekisho_docx import render_rirekisho_docx
-from app.services import select_only
+from app.rirekisho_sample import SAMPLE_TEMPLATE_NAME, build_sample_rirekisho_template
+from app.services import attachment_headers, select_only
 
 router = APIRouter(prefix="/api/rirekisho-templates", tags=["rirekisho_templates"])
 
@@ -32,11 +33,21 @@ def upload_rirekisho_template(
 ) -> RirekishoTemplate:
     if not (file.filename or "").lower().endswith(".docx"):
         raise HTTPException(status_code=400, detail="Only .docx files are supported")
+    return _store_template(session, name, file.file.read())
 
+
+@router.post("/sample")
+def add_sample_rirekisho_template(session: Session = Depends(get_session)) -> RirekishoTemplate:
+    """Adds the bundled sample template, so a fresh install can generate a
+    rirekisho without first authoring a tagged .docx by hand."""
+    return _store_template(session, SAMPLE_TEMPLATE_NAME, build_sample_rirekisho_template())
+
+
+def _store_template(session: Session, name: str, data: bytes) -> RirekishoTemplate:
     is_first = session.exec(select(RirekishoTemplate)).first() is None
 
     dest = RIREKISHO_TEMPLATE_DIR / f"{uuid.uuid4()}.docx"
-    dest.write_bytes(file.file.read())
+    dest.write_bytes(data)
 
     entry = RirekishoTemplate(name=name, file_path=str(dest))
     session.add(entry)
@@ -85,5 +96,5 @@ def generate_rirekisho_docx(template_id: str, session: Session = Depends(get_ses
     return StreamingResponse(
         iter([content]),
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers=attachment_headers(filename),
     )

@@ -11,7 +11,7 @@ from app.db import RESUME_MD_TEMPLATE_DIR, get_session
 from app.models import ResumeMdTemplate
 from app.resume_docx import SECTION_FORMAT_CHOICES
 from app.resume_markdown_template import render_resume_markdown_template
-from app.services import select_only, validate_section_formats
+from app.services import attachment_headers, select_only, validate_section_formats
 
 router = APIRouter(prefix="/api/resume-md-templates", tags=["resume_md_templates"])
 
@@ -93,5 +93,5 @@ def generate_resume_markdown_from_template(
     return StreamingResponse(
         iter([content.encode("utf-8")]),
         media_type="text/markdown",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers=attachment_headers(filename),
     )

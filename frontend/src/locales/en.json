@@ -41,7 +41,9 @@
     "loadError": "Failed to load. Check your connection and try reloading the page.",
     "saveError": "Failed to save — please try again.",
     "deleteError": "Failed to delete — please try again.",
-    "sampleBadge": "Sample"
+    "sampleBadge": "Sample",
+    "llmUnavailable": "Couldn't reach the LLM. Check the LLM connection and model in Settings.",
+    "goToSettings": "Open Settings"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -435,7 +437,7 @@
     "photoRemove": "Remove photo",
     "templateHeader": "Rirekisho: Word template",
     "templateHint": "Upload your own rirekisho-formatted .docx file with the tags below embedded, and it'll be filled in with the personal info above plus your education/employment history, certifications, and Self PR.",
-    "tagsHint": "Place each one as its own paragraph in the .docx template. Simple fields (name, birthdate, etc.) use {{ tag }}; fields that can span multiple lines (history/certifications/self PR) use {{p tag }}.",
+    "tagsHint": "Place each one as its own paragraph in the .docx template. Simple fields (name, birthdate, etc.) use {'{'}{'{'} tag {'}'}{'}'}; fields that can span multiple lines (history/certifications/self PR) use {'{'}{'{'}p tag {'}'}{'}'}.",
     "tagName": "Name",
     "tagNameKana": "Name (furigana)",
     "tagBirthdate": "Date of birth",
@@ -448,7 +450,10 @@
     "tagPhoto": "Photo",
     "tagHistory": "Education/work history (year/month/event table)",
     "tagCertifications": "Certifications",
-    "tagSelfPr": "Self PR"
+    "tagSelfPr": "Self PR",
+    "useSample": "Use the sample template",
+    "sampleAdded": "Sample template added",
+    "sampleHint": "Try the bundled sample first, or upload your own .docx with the tags below."
   },
   "concept": {
     "title": "Concept",
