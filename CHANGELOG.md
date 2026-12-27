@@ -9,6 +9,8 @@ commit as the change, moved into a dated section when a release is cut).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-27
+
 ### Added
 
 - Dashboard: a **Getting started** card (import a resume, try the sample
