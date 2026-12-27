@@ -21,6 +21,8 @@ commit as the change, moved into a dated section when a release is cut).
   and its remaining gap (the demo GIF) are recorded.
 - `docs/ARCHITECTURE.md` points to FastAPI's `/docs` as the full API
   reference.
+- `CHANGELOG.md`'s version compare links, which stopped at 0.2.3, now
+  cover every release through 0.8.0.
 - Routine Dependabot dependency bumps (sqlmodel, openai, marked, vitest,
   eslint-plugin-vue, codeql-action).
 
@@ -915,7 +917,21 @@ your career.
   backup and restore, one-click sample data.
 - English/Japanese UI.
 
-[Unreleased]: https://github.com/tkm112345/skillgrowth/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/tkm112345/skillgrowth/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/tkm112345/skillgrowth/compare/v0.7.2...v0.8.0
+[0.7.2]: https://github.com/tkm112345/skillgrowth/compare/v0.7.1...v0.7.2
+[0.7.1]: https://github.com/tkm112345/skillgrowth/compare/v0.7.0...v0.7.1
+[0.7.0]: https://github.com/tkm112345/skillgrowth/compare/v0.5.2...v0.7.0
+[0.5.2]: https://github.com/tkm112345/skillgrowth/compare/v0.5.1...v0.5.2
+[0.5.1]: https://github.com/tkm112345/skillgrowth/compare/v0.5.0...v0.5.1
+[0.5.0]: https://github.com/tkm112345/skillgrowth/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/tkm112345/skillgrowth/compare/v0.3.2...v0.4.0
+[0.3.2]: https://github.com/tkm112345/skillgrowth/compare/v0.3.1...v0.3.2
+[0.3.1]: https://github.com/tkm112345/skillgrowth/compare/v0.3.0...v0.3.1
+[0.3.0]: https://github.com/tkm112345/skillgrowth/compare/v0.2.6...v0.3.0
+[0.2.6]: https://github.com/tkm112345/skillgrowth/compare/v0.2.5...v0.2.6
+[0.2.5]: https://github.com/tkm112345/skillgrowth/compare/v0.2.4...v0.2.5
+[0.2.4]: https://github.com/tkm112345/skillgrowth/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/tkm112345/skillgrowth/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/tkm112345/skillgrowth/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/tkm112345/skillgrowth/compare/v0.2.0...v0.2.1
