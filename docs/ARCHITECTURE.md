@@ -825,6 +825,18 @@ Error". `test_connection()` is the one exception: it deliberately catches
 errors itself and returns `{"ok": false, "message": ...}`, since Settings'
 "Test connection" button is designed to report failure as data, not throw.
 
+The other exception is skill extraction on create. Every create path
+(`services.record_evidence_and_extract`, and the certificate-image upload)
+commits the `EvidenceEntry` *before* calling the LLM, so a 502 there would
+report a failure for a record that was in fact saved: clients retried and
+filed it twice, and for Education/Employment/Project/LearningActivity the
+owning row was never created, leaving an orphan feed entry. Those paths
+catch `LLMRequestError` after the commit and return the saved record with
+`linked_skills: []` and `extraction_error: "<reason>"` (null on success);
+the frontend shows a "saved, but no skills were extracted" warning with a
+link to Settings. Calls that save nothing (AI Career Support, resume
+import extraction, consult) still raise and get the 502.
+
 ## Career goal history
 
 `CareerGoal` (keyed by `horizon`) still holds only the current value, so

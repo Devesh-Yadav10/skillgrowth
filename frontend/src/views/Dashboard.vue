@@ -2,14 +2,17 @@
 import { ElMessage } from 'element-plus'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 
 import { api, NetworkError } from '../api'
+import { warnIfExtractionFailed } from '../llmError'
 import { enqueue, newId } from '../offlineQueue'
 import { isDark } from '../theme'
 
 const HISTORY_PAGE_SIZE = 5
 
 const { t, locale } = useI18n()
+const router = useRouter()
 
 const skills = ref([])
 const actionCounts = ref([])
@@ -114,12 +117,17 @@ async function toggleGoalResumeInclusion(goal) {
 }
 
 async function submitCheckin() {
-  if (!checkinText.value.trim()) return
+  if (!checkinText.value.trim()) {
+    ElMessage.warning(t('common.fillRequired'))
+    return
+  }
   submittingCheckin.value = true
   const extra = { id: newId(), captured_at: new Date().toISOString() }
   try {
     const result = await api.addTextEvidence('checkin', checkinText.value, extra)
-    ElMessage.success(t('dashboard.checkinSuccess', { count: result.linked_skills.length }))
+    if (!warnIfExtractionFailed(result, router)) {
+      ElMessage.success(t('dashboard.checkinSuccess', { count: result.linked_skills.length }))
+    }
     checkinText.value = ''
     await reloadSkillData()
   } catch (e) {
@@ -214,6 +222,16 @@ const categoryOption = computed(() => {
   <p class="page-subtitle">{{ t('dashboard.subtitle') }}</p>
 
   <router-link to="/concept" class="concept-link">{{ t('dashboard.conceptLink') }} →</router-link>
+
+  <el-card v-if="!loading && skills.length === 0" shadow="never" class="chart-card getting-started">
+    <template #header>{{ t('dashboard.gettingStartedHeader') }}</template>
+    <p class="card-hint">{{ t('dashboard.gettingStartedHint') }}</p>
+    <ul class="getting-started-list">
+      <li><router-link to="/resume-import">{{ t('dashboard.gettingStartedImport') }}</router-link></li>
+      <li><router-link to="/settings">{{ t('dashboard.gettingStartedSample') }}</router-link></li>
+      <li><router-link to="/settings">{{ t('dashboard.gettingStartedLlm') }}</router-link></li>
+    </ul>
+  </el-card>
 
   <el-card shadow="never" class="chart-card accent-blue">
     <template #header>{{ t('dashboard.checkinHeader') }}</template>
@@ -329,6 +347,12 @@ const categoryOption = computed(() => {
 </template>
 
 <style scoped>
+.getting-started-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  line-height: 2;
+}
+
 .concept-link {
   display: inline-block;
   margin-bottom: 1rem;

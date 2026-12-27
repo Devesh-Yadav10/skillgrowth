@@ -51,6 +51,7 @@ class TextEvidenceIn(BaseModel):
 class EvidenceResult(BaseModel):
     evidence: EvidenceEntry
     linked_skills: list[Skill]
+    extraction_error: str | None = None
 
 
 class EvidenceDateIn(BaseModel):
@@ -135,7 +136,7 @@ def list_evidence_months(tz: str | None = None, session: Session = Depends(get_s
 @router.post("/text")
 def add_text_evidence(payload: TextEvidenceIn, session: Session = Depends(get_session)) -> EvidenceResult:
     settings = session.get(Settings, 1)
-    entry, linked = services.record_evidence_and_extract(
+    entry, linked, error = services.record_evidence_and_extract(
         session,
         payload.source_type,
         payload.text,
@@ -143,7 +144,7 @@ def add_text_evidence(payload: TextEvidenceIn, session: Session = Depends(get_se
         entry_id=str(payload.id) if payload.id else None,
         created_at=payload.captured_at,
     )
-    return EvidenceResult(evidence=entry, linked_skills=linked)
+    return EvidenceResult(evidence=entry, linked_skills=linked, extraction_error=error)
 
 
 @router.post("/image")
@@ -171,7 +172,11 @@ def add_image_evidence(
     session.refresh(entry)
 
     settings = session.get(Settings, 1)
-    matches = llm.extract_and_match_image(str(dest), services.existing_skills_payload(session), settings)
+    try:
+        matches = llm.extract_and_match_image(str(dest), services.existing_skills_payload(session), settings)
+    except llm.LLMRequestError as exc:
+        # The image is already saved (see services.record_evidence_and_extract).
+        return EvidenceResult(evidence=entry, linked_skills=[], extraction_error=str(exc))
     linked = services.apply_matches(session, entry.id, matches)
 
     return EvidenceResult(evidence=entry, linked_skills=linked)

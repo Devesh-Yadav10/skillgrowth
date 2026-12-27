@@ -5,9 +5,11 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
 import { api } from '../api'
+import { useBusy } from '../busy'
 import { tagStyle } from '../hue'
 
 const { t, tm, locale } = useI18n()
+const { busy: saving, run } = useBusy()
 const route = useRoute()
 const skills = ref([])
 const loading = ref(true)
@@ -115,7 +117,10 @@ function clearProficiency() {
 }
 
 async function submit() {
-  if (!form.name.trim()) return
+  if (!form.name.trim()) {
+    ElMessage.warning(t('common.fillRequired'))
+    return
+  }
   const proficiency = form.proficiency || null
   try {
     if (editingSkillId.value) {
@@ -263,7 +268,8 @@ async function submitCsvImport() {
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button type="primary" @click="submit">{{ editingSkillId ? t('common.save') : t('common.add') }}</el-button>
+      <el-button @click="dialog = false">{{ t('common.cancel') }}</el-button>
+      <el-button type="primary" :loading="saving" @click="run(submit)">{{ editingSkillId ? t('common.save') : t('common.add') }}</el-button>
     </template>
   </el-dialog>
 
@@ -279,6 +285,7 @@ async function submitCsvImport() {
       <el-button size="small">{{ t('common.add') }}</el-button>
     </el-upload>
     <template #footer>
+      <el-button @click="csvDialog = false">{{ t('common.cancel') }}</el-button>
       <el-button type="primary" :loading="importingCsv" @click="submitCsvImport">{{ t('common.add') }}</el-button>
     </template>
   </el-dialog>

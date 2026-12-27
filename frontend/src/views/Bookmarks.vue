@@ -4,9 +4,11 @@ import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { api, NetworkError } from '../api'
+import { useBusy } from '../busy'
 import { enqueue, newId } from '../offlineQueue'
 
 const { t } = useI18n()
+const { busy: saving, run } = useBusy()
 const bookmarks = ref([])
 const loading = ref(true)
 const dialog = ref(false)
@@ -40,7 +42,10 @@ function openEditDialog(row) {
 }
 
 async function submit() {
-  if (!form.url.trim() || !form.title.trim()) return
+  if (!form.url.trim() || !form.title.trim()) {
+    ElMessage.warning(t('common.fillRequired'))
+    return
+  }
   const payload = { url: form.url, title: form.title, memo: form.memo }
   const newPayload = { ...payload, id: newId(), captured_at: new Date().toISOString() }
   try {
@@ -121,7 +126,8 @@ async function remove(id) {
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button type="primary" @click="submit">{{ editingId ? t('common.save') : t('common.add') }}</el-button>
+      <el-button @click="dialog = false">{{ t('common.cancel') }}</el-button>
+      <el-button type="primary" :loading="saving" @click="run(submit)">{{ editingId ? t('common.save') : t('common.add') }}</el-button>
     </template>
   </el-dialog>
 </template>

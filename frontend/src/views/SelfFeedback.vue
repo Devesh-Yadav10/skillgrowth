@@ -4,13 +4,14 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { api } from '../api'
+import { localDateString } from '../dates'
 
 const PAGE_SIZE = 50
 
 const { t, locale } = useI18n()
 
 function today() {
-  return new Date().toISOString().slice(0, 10)
+  return localDateString()
 }
 
 const entries = ref([])

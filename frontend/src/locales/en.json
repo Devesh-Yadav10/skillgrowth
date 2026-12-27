@@ -43,7 +43,9 @@
     "deleteError": "Failed to delete — please try again.",
     "sampleBadge": "Sample",
     "llmUnavailable": "Couldn't reach the LLM. Check the LLM connection and model in Settings.",
-    "goToSettings": "Open Settings"
+    "goToSettings": "Open Settings",
+    "savedWithoutExtraction": "Saved, but the LLM couldn't be reached, so no skills were extracted.",
+    "fillRequired": "Fill in the required fields."
   },
   "dashboard": {
     "title": "Dashboard",
@@ -74,7 +76,12 @@
     "horizon5Years": "5 years",
     "horizon10Years": "10 years",
     "conceptLink": "New here? See the concept behind this app",
-    "aiLink": "See how to grow toward these goals (AI Integration)"
+    "gettingStartedHeader": "Getting started",
+    "gettingStartedHint": "No skills yet. Start with one of these:",
+    "gettingStartedImport": "Import your resume (.docx / PDF)",
+    "gettingStartedSample": "Try it with sample data (Settings → 'Try it with sample data')",
+    "gettingStartedLlm": "Set up an LLM (used for skill extraction and resume import)",
+    "aiLink": "See how to grow toward these goals (AI Career Support)"
   },
   "vision": {
     "title": "Vision",
@@ -351,6 +358,7 @@
     "subtitle": "How your skills connect to the certifications, work history, projects, and portfolio pieces that back them. Day-to-day activity entries (reading, talks, quick updates) aren't shown here — this stays a map of career milestones, not the ever-growing activity log.",
     "typeSkill": "Skill",
     "typeLearningActivity": "Certification",
+    "ariaSummary": "Skill network graph ({nodes} nodes, {edges} links)",
     "typeEducation": "Education",
     "typeEmployment": "Work history",
     "typeProject": "Project",
@@ -435,6 +443,7 @@
     "photo": "Photo",
     "photoUpload": "Upload photo",
     "photoRemove": "Remove photo",
+    "confirmPhotoRemove": "Remove the photo?",
     "templateHeader": "Rirekisho: Word template",
     "templateHint": "Upload your own rirekisho-formatted .docx file with the tags below embedded, and it'll be filled in with the personal info above plus your education/employment history, certifications, and Self PR.",
     "tagsHint": "Place each one as its own paragraph in the .docx template. Simple fields (name, birthdate, etc.) use {'{'}{'{'} tag {'}'}{'}'}; fields that can span multiple lines (history/certifications/self PR) use {'{'}{'{'}p tag {'}'}{'}'}.",
@@ -492,7 +501,7 @@
     "consultTargetIndustryPlaceholder": "Target industry (optional, e.g. Manufacturing, AI/IT)",
     "consultStart": "Start a conversation",
     "consultUntitled": "Untitled conversation",
-    "consultPageHint": "This conversation sees your full career data (see the Career Consult card on AI Integration for what that includes).",
+    "consultPageHint": "This conversation sees your full career data (see the Career Consult card on AI Career Support for what that includes).",
     "consultThinking": "Thinking…",
     "consultEmpty": "Say hello to get started.",
     "consultError": "Failed to get a reply: {error}",

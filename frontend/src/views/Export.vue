@@ -188,6 +188,7 @@ async function handlePhotoChange(uploadFile) {
 }
 
 async function removePhoto() {
+  await ElMessageBox.confirm(t('rirekisho.confirmPhotoRemove'), t('profile.confirm'))
   try {
     personalInfo.value = await api.deletePersonalInfoPhoto()
   } catch (e) {
@@ -505,7 +506,10 @@ function formatDateTime(iso) {
 }
 
 async function submitSelfPR() {
-  if (!newSelfPR.value.trim()) return
+  if (!newSelfPR.value.trim()) {
+    ElMessage.warning(t('common.fillRequired'))
+    return
+  }
   submittingSelfPR.value = true
   try {
     const entry = await api.addSelfPR(newSelfPR.value)

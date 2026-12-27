@@ -45,6 +45,7 @@ class ActivityTypeResumeInclusionIn(BaseModel):
 class LearningResult(BaseModel):
     activity: LearningActivity
     linked_skills: list[Skill]
+    extraction_error: str | None = None
 
 
 @router.get("", operation_id="list_learning_activities")
@@ -68,7 +69,7 @@ def create_learning(payload: LearningActivityCreateIn, session: Session = Depend
     # generic "learning_activity" tag, which is the correct catch-all for
     # those.
     source_type = "certification" if payload.activity_type == "certification" else "learning_activity"
-    entry, linked = services.record_evidence_and_extract(
+    entry, linked, error = services.record_evidence_and_extract(
         session, source_type, text, settings, entry_id=activity_id, created_at=payload.captured_at
     )
     activity = LearningActivity(**payload.model_dump(exclude={"id", "captured_at"}), evidence_id=entry.id)
@@ -77,7 +78,7 @@ def create_learning(payload: LearningActivityCreateIn, session: Session = Depend
     session.add(activity)
     session.commit()
     session.refresh(activity)
-    return LearningResult(activity=activity, linked_skills=linked)
+    return LearningResult(activity=activity, linked_skills=linked, extraction_error=error)
 
 
 @router.put("/{activity_id}", operation_id="update_learning_activity")

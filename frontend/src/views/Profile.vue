@@ -2,10 +2,15 @@
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 
 import { api } from '../api'
+import { useBusy } from '../busy'
+import { warnIfExtractionFailed } from '../llmError'
 
 const { t } = useI18n()
+const router = useRouter()
+const { busy: saving, run } = useBusy()
 
 const education = ref([])
 const employment = ref([])
@@ -69,15 +74,16 @@ function openEducationDialog(entry = null) {
   eduDialog.value = true
 }
 async function submitEducation() {
+  let warned = false
   try {
     if (eduEditingId.value) {
       await api.updateEducation(eduEditingId.value, eduForm)
     } else {
-      await api.addEducation(eduForm)
+      warned = warnIfExtractionFailed(await api.addEducation(eduForm), router)
     }
     eduDialog.value = false
     await reload()
-    ElMessage.success(t(eduEditingId.value ? 'profile.updatedEducation' : 'profile.addedEducation'))
+    if (!warned) ElMessage.success(t(eduEditingId.value ? 'profile.updatedEducation' : 'profile.addedEducation'))
   } catch (e) {
     ElMessage.error(t('common.saveError'))
   }
@@ -113,15 +119,16 @@ function openEmploymentDialog(entry = null) {
   empDialog.value = true
 }
 async function submitEmployment() {
+  let warned = false
   try {
     if (empEditingId.value) {
       await api.updateEmployment(empEditingId.value, empForm)
     } else {
-      await api.addEmployment(empForm)
+      warned = warnIfExtractionFailed(await api.addEmployment(empForm), router)
     }
     empDialog.value = false
     await reload()
-    ElMessage.success(t(empEditingId.value ? 'profile.updatedEmployment' : 'profile.addedEmployment'))
+    if (!warned) ElMessage.success(t(empEditingId.value ? 'profile.updatedEmployment' : 'profile.addedEmployment'))
   } catch (e) {
     ElMessage.error(t('common.saveError'))
   }
@@ -158,15 +165,16 @@ function openEditProjectDialog(entry) {
   projDialog.value = true
 }
 async function submitProject() {
+  let warned = false
   try {
     if (projEditingId.value) {
       await api.updateProject(projEditingId.value, projForm)
     } else {
-      await api.addProject(projForm)
+      warned = warnIfExtractionFailed(await api.addProject(projForm), router)
     }
     projDialog.value = false
     await reload()
-    ElMessage.success(t(projEditingId.value ? 'profile.updatedProject' : 'profile.addedProject'))
+    if (!warned) ElMessage.success(t(projEditingId.value ? 'profile.updatedProject' : 'profile.addedProject'))
   } catch (e) {
     ElMessage.error(t('common.saveError'))
   }
@@ -185,7 +193,10 @@ async function removeProject(id) {
 const linkDialog = ref(false)
 const linkForm = reactive({ label: '', url: '' })
 async function submitLink() {
-  if (!linkForm.label.trim() || !linkForm.url.trim()) return
+  if (!linkForm.label.trim() || !linkForm.url.trim()) {
+    ElMessage.warning(t('common.fillRequired'))
+    return
+  }
   try {
     await api.addLink(linkForm.label, linkForm.url)
     Object.assign(linkForm, { label: '', url: '' })
@@ -314,7 +325,8 @@ async function toggleLinkResumeInclusion(link) {
       <el-form-item :label="t('profile.achievements')"><el-input v-model="eduForm.achievements" type="textarea" :rows="3" /></el-form-item>
     </el-form>
     <template #footer>
-      <el-button type="primary" @click="submitEducation">{{ t(eduEditingId ? 'common.save' : 'common.add') }}</el-button>
+      <el-button @click="eduDialog = false">{{ t('common.cancel') }}</el-button>
+      <el-button type="primary" :loading="saving" @click="run(submitEducation)">{{ t(eduEditingId ? 'common.save' : 'common.add') }}</el-button>
     </template>
   </el-dialog>
 
@@ -327,7 +339,8 @@ async function toggleLinkResumeInclusion(link) {
       <el-form-item :label="t('profile.endDate')"><el-date-picker v-model="empForm.end_date" value-format="YYYY-MM-DD" :placeholder="t('profile.endDatePlaceholder')" /></el-form-item>
     </el-form>
     <template #footer>
-      <el-button type="primary" @click="submitEmployment">{{ t(empEditingId ? 'common.save' : 'common.add') }}</el-button>
+      <el-button @click="empDialog = false">{{ t('common.cancel') }}</el-button>
+      <el-button type="primary" :loading="saving" @click="run(submitEmployment)">{{ t(empEditingId ? 'common.save' : 'common.add') }}</el-button>
     </template>
   </el-dialog>
 
@@ -345,7 +358,8 @@ async function toggleLinkResumeInclusion(link) {
       <el-form-item :label="t('profile.description')"><el-input v-model="projForm.description" type="textarea" :rows="3" :placeholder="t('profile.descriptionPlaceholder')" /></el-form-item>
     </el-form>
     <template #footer>
-      <el-button type="primary" @click="submitProject">{{ t(projEditingId ? 'common.save' : 'common.add') }}</el-button>
+      <el-button @click="projDialog = false">{{ t('common.cancel') }}</el-button>
+      <el-button type="primary" :loading="saving" @click="run(submitProject)">{{ t(projEditingId ? 'common.save' : 'common.add') }}</el-button>
     </template>
   </el-dialog>
 
@@ -358,7 +372,10 @@ async function toggleLinkResumeInclusion(link) {
         <el-input v-model="linkForm.url" placeholder="https://..." />
       </el-form-item>
     </el-form>
-    <template #footer><el-button type="primary" @click="submitLink">{{ t('common.add') }}</el-button></template>
+    <template #footer>
+      <el-button @click="linkDialog = false">{{ t('common.cancel') }}</el-button>
+      <el-button type="primary" :loading="saving" @click="run(submitLink)">{{ t('common.add') }}</el-button>
+    </template>
   </el-dialog>
 </template>
 

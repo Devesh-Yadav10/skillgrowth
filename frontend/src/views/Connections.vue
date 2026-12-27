@@ -210,7 +210,15 @@ function onNodeClick(params) {
     </el-card>
 
     <el-card shadow="never" class="graph-card">
-      <v-chart v-if="!loading" :option="graphOption" autoresize style="height: 600px" @click="onNodeClick" />
+      <v-chart
+        v-if="!loading"
+        :option="graphOption"
+        autoresize
+        style="height: 600px"
+        role="img"
+        :aria-label="t('connections.ariaSummary', { nodes: graph.nodes.length, edges: graph.edges.length })"
+        @click="onNodeClick"
+      />
     </el-card>
   </template>
 </template>

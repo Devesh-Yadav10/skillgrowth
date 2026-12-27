@@ -99,7 +99,7 @@ def promote_planned_certification(
 
     settings = session.get(Settings, 1)
     text = services.text_block(タイトル=planned.title, メモ=planned.notes)
-    entry, _linked = services.record_evidence_and_extract(session, "certification", text, settings)
+    entry, _linked, _error = services.record_evidence_and_extract(session, "certification", text, settings)
 
     activity = LearningActivity(
         activity_type="certification",

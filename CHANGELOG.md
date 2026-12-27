@@ -11,6 +11,8 @@ commit as the change, moved into a dated section when a release is cut).
 
 ### Added
 
+- Dashboard: a **Getting started** card (import a resume, try the sample
+  data, set up an LLM) while there are no skills yet.
 - Rirekisho: **Use the sample template** adds a bundled template, so a
   rirekisho can be generated without authoring a tagged `.docx` first
   (`POST /api/rirekisho-templates/sample`).
@@ -62,6 +64,7 @@ commit as the change, moved into a dated section when a release is cut).
 
 ### Changed
 
+- Form dialogs all have a Cancel button next to the primary one.
 - The UI language now starts from the browser's language (Japanese if it
   is Japanese) until you choose one in Settings, instead of always English.
 - Sidebar nav text is slightly larger (15px) with a little more vertical
@@ -83,6 +86,20 @@ commit as the change, moved into a dated section when a release is cut).
 
 ### Fixed
 
+- Creating a quick update, learning activity, certificate image or
+  education/employment/project while the LLM was unreachable returned an
+  error although the record had been saved, so retrying filed it twice; for
+  profile rows and learning activities the row itself was never created and
+  an orphan feed entry was left behind. The record is now saved and the
+  response carries `extraction_error`, shown as a warning.
+- "Today" defaulted to the UTC date (the previous day before 09:00 in Japan)
+  in Self Feedback, certificate promotion and certificate expiry checks.
+- Submit buttons in Profile, Skills, Certifications, Bookmarks and Portfolio
+  could be clicked again while saving, filing duplicates.
+- Leaving a required field empty silently did nothing; it now says so.
+- Removing the rirekisho photo asked for no confirmation.
+- Leftover old or English screen names in help texts ("AI Integration",
+  "Settings画面", "Activityページ", "Visionへ", "Portfolioは").
 - Generating a resume, Markdown resume or rirekisho from a template with a
   non-ASCII name (e.g. Japanese) failed with a 500 error.
 - Element Plus' own texts (dialog buttons, empty tables, date pickers)

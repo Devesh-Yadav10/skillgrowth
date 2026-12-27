@@ -117,7 +117,9 @@ feed skill extraction), follow the existing pattern in
    free-text fields with `services.text_block(...)`, call
    `services.record_evidence_and_extract(...)` to create the `EvidenceEntry`
    and run skill extraction, then save the record with the returned
-   `evidence_id`.
+   `evidence_id`. It returns `(entry, linked_skills, extraction_error)`:
+   pass the error through as `extraction_error` on the response model, and
+   still create the record when it's set (the entry is already saved).
 3. Add the corresponding `source_type` to the comment in
    `EvidenceEntry.source_type` and to the label maps in
    `frontend/src/locales/*.json` (`timeline.source*`).

@@ -2,10 +2,16 @@
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 
 import { api } from '../api'
+import { useBusy } from '../busy'
+import { localDateString } from '../dates'
+import { warnIfExtractionFailed } from '../llmError'
 
 const { t, locale } = useI18n()
+const router = useRouter()
+const { busy: saving, run } = useBusy()
 const certifications = ref([])
 const loading = ref(true)
 const dialog = ref(false)
@@ -55,7 +61,7 @@ function formatDate(iso) {
 
 function isExpired(row) {
   if (!row.expiry_date) return false
-  return row.expiry_date < new Date().toISOString().slice(0, 10)
+  return row.expiry_date < localDateString()
 }
 
 function openAddDialog() {
@@ -76,7 +82,10 @@ function openEditDialog(row) {
 }
 
 async function submit() {
-  if (!form.title.trim()) return
+  if (!form.title.trim()) {
+    ElMessage.warning(t('common.fillRequired'))
+    return
+  }
   const payload = {
     activity_type: 'certification',
     title: form.title,
@@ -89,8 +98,8 @@ async function submit() {
       await api.updateLearning(editingId.value, payload)
       ElMessage.success(t('certifications.updated'))
     } else {
-      await api.addLearning(payload)
-      ElMessage.success(t('certifications.added'))
+      const result = await api.addLearning(payload)
+      if (!warnIfExtractionFailed(result, router)) ElMessage.success(t('certifications.added'))
     }
     dialog.value = false
     await reload()
@@ -138,7 +147,10 @@ function openEditPlannedDialog(row) {
 }
 
 async function submitPlanned() {
-  if (!plannedForm.title.trim()) return
+  if (!plannedForm.title.trim()) {
+    ElMessage.warning(t('common.fillRequired'))
+    return
+  }
   const payload = {
     title: plannedForm.title,
     status: plannedForm.status,
@@ -172,7 +184,7 @@ async function removePlanned(id) {
 
 function openPromoteDialog(row) {
   promotingId.value = row.id
-  promoteForm.activity_date = new Date().toISOString().slice(0, 10)
+  promoteForm.activity_date = localDateString()
   promoteDialog.value = true
 }
 
@@ -291,7 +303,8 @@ async function submitPromote() {
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button type="primary" @click="submit">{{ editingId ? t('common.save') : t('common.add') }}</el-button>
+      <el-button @click="dialog = false">{{ t('common.cancel') }}</el-button>
+      <el-button type="primary" :loading="saving" @click="run(submit)">{{ editingId ? t('common.save') : t('common.add') }}</el-button>
     </template>
   </el-dialog>
 
@@ -318,7 +331,8 @@ async function submitPromote() {
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button type="primary" @click="submitPlanned">
+      <el-button @click="plannedDialog = false">{{ t('common.cancel') }}</el-button>
+      <el-button type="primary" :loading="saving" @click="run(submitPlanned)">
         {{ editingPlannedId ? t('common.save') : t('common.add') }}
       </el-button>
     </template>
@@ -331,7 +345,8 @@ async function submitPromote() {
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button type="primary" @click="submitPromote">{{ t('plannedCertifications.promote') }}</el-button>
+      <el-button @click="promoteDialog = false">{{ t('common.cancel') }}</el-button>
+      <el-button type="primary" :loading="saving" @click="run(submitPromote)">{{ t('plannedCertifications.promote') }}</el-button>
     </template>
   </el-dialog>
 </template>

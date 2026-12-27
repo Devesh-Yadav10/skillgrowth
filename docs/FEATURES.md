@@ -19,7 +19,10 @@
   — see **Resume** below.
 - **Quick update** — a short free-text box for "what have you been working
   on lately"; submitting it runs skill extraction immediately, the same way
-  every other activity source does.
+  every other activity source does. If the LLM can't be reached the update
+  is still saved, and a warning says no skills were extracted.
+- **Getting started** — while there are no skills yet, the Dashboard shows
+  links to import a resume, try the sample data, and set up an LLM.
 - **Skill-improving actions per month** — a bar chart of how many pieces of
   evidence (`SkillLink` rows — checkins, learning activities,
   certifications, and anything else skill extraction ran against) were

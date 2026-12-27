@@ -45,7 +45,7 @@ def record_message(payload: dict, user_id: str, engine):
     created_at = datetime.fromtimestamp(float(ts), tz=timezone.utc) if ts else None
     with Session(engine) as session:
         settings = session.get(Settings, 1)
-        entry, _ = record_evidence_and_extract(
+        entry, _linked, _error = record_evidence_and_extract(
             session, "checkin", text, settings, entry_id=entry_id, created_at=created_at
         )
         return entry

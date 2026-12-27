@@ -5,8 +5,10 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
 import { api } from '../api'
+import { useBusy } from '../busy'
 
 const { t } = useI18n()
+const { busy: saving, run } = useBusy()
 const route = useRoute()
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024
@@ -70,7 +72,10 @@ function formatSize(bytes) {
 const newItemDialog = ref(false)
 const newItemForm = reactive({ title: '', description: '', project_id: null })
 async function submitNewItem() {
-  if (!newItemForm.title.trim()) return
+  if (!newItemForm.title.trim()) {
+    ElMessage.warning(t('common.fillRequired'))
+    return
+  }
   try {
     await api.createPortfolioItem(newItemForm)
     Object.assign(newItemForm, { title: '', description: '', project_id: null })
@@ -111,7 +116,10 @@ function linkDraft(itemId) {
 }
 async function submitLink(itemId) {
   const draft = linkDraft(itemId)
-  if (!draft.label.trim() || !draft.url.trim()) return
+  if (!draft.label.trim() || !draft.url.trim()) {
+    ElMessage.warning(t('common.fillRequired'))
+    return
+  }
   try {
     await api.addPortfolioLink(itemId, draft.label, draft.url)
     Object.assign(draft, { label: '', url: '' })
@@ -298,7 +306,10 @@ async function downloadFile(file) {
         <div class="field-hint">{{ t('portfolio.projectHint') }}</div>
       </el-form-item>
     </el-form>
-    <template #footer><el-button type="primary" @click="submitNewItem">{{ t('common.add') }}</el-button></template>
+    <template #footer>
+      <el-button @click="newItemDialog = false">{{ t('common.cancel') }}</el-button>
+      <el-button type="primary" :loading="saving" @click="run(submitNewItem)">{{ t('common.add') }}</el-button>
+    </template>
   </el-dialog>
 </template>
 

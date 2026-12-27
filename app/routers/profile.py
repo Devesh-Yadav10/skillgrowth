@@ -15,16 +15,19 @@ router = APIRouter(prefix="/api/profile", tags=["profile"])
 class EducationResult(BaseModel):
     education: Education
     linked_skills: list[Skill]
+    extraction_error: str | None = None
 
 
 class EmploymentResult(BaseModel):
     employment: Employment
     linked_skills: list[Skill]
+    extraction_error: str | None = None
 
 
 class ProjectResult(BaseModel):
     project: Project
     linked_skills: list[Skill]
+    extraction_error: str | None = None
 
 
 class EducationIn(BaseModel):
@@ -71,12 +74,12 @@ def list_education(session: Session = Depends(get_session)) -> list[Education]:
 def create_education(payload: EducationIn, session: Session = Depends(get_session)) -> EducationResult:
     settings = session.get(Settings, 1)
     text = services.text_block(学校=payload.school, 専攻=payload.major, 学位=payload.degree, 実績=payload.achievements)
-    entry, linked = services.record_evidence_and_extract(session, "education", text, settings)
+    entry, linked, error = services.record_evidence_and_extract(session, "education", text, settings)
     edu = Education(**payload.model_dump(), evidence_id=entry.id)
     session.add(edu)
     session.commit()
     session.refresh(edu)
-    return EducationResult(education=edu, linked_skills=linked)
+    return EducationResult(education=edu, linked_skills=linked, extraction_error=error)
 
 
 @router.put("/education/{education_id}", operation_id="update_education")
@@ -110,12 +113,12 @@ def list_employment(session: Session = Depends(get_session)) -> list[Employment]
 def create_employment(payload: EmploymentIn, session: Session = Depends(get_session)) -> EmploymentResult:
     settings = session.get(Settings, 1)
     text = services.text_block(会社=payload.company, 部署=payload.department, 役割=payload.role)
-    entry, linked = services.record_evidence_and_extract(session, "employment", text, settings)
+    entry, linked, error = services.record_evidence_and_extract(session, "employment", text, settings)
     emp = Employment(**payload.model_dump(), evidence_id=entry.id)
     session.add(emp)
     session.commit()
     session.refresh(emp)
-    return EmploymentResult(employment=emp, linked_skills=linked)
+    return EmploymentResult(employment=emp, linked_skills=linked, extraction_error=error)
 
 
 @router.put("/employment/{employment_id}", operation_id="update_employment")
@@ -149,12 +152,12 @@ def list_projects(session: Session = Depends(get_session)) -> list[Project]:
 def create_project(payload: ProjectIn, session: Session = Depends(get_session)) -> ProjectResult:
     settings = session.get(Settings, 1)
     text = services.text_block(プロジェクト=payload.title, 役割=payload.role, 内容=payload.description)
-    entry, linked = services.record_evidence_and_extract(session, "project", text, settings)
+    entry, linked, error = services.record_evidence_and_extract(session, "project", text, settings)
     project = Project(**payload.model_dump(), evidence_id=entry.id)
     session.add(project)
     session.commit()
     session.refresh(project)
-    return ProjectResult(project=project, linked_skills=linked)
+    return ProjectResult(project=project, linked_skills=linked, extraction_error=error)
 
 
 @router.put("/projects/{project_id}", operation_id="update_project")

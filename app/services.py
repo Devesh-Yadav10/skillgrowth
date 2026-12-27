@@ -145,14 +145,18 @@ def record_evidence_and_extract(
     settings: Settings,
     entry_id: str | None = None,
     created_at: datetime | None = None,
-) -> tuple[EvidenceEntry, list[Skill]]:
+) -> tuple[EvidenceEntry, list[Skill], str | None]:
+    """Returns (entry, linked skills, extraction error). The entry is committed
+    before the LLM is called, so an LLM failure is reported as the third value
+    instead of raised: the record is already saved, and an error response
+    would make clients retry and file it twice."""
     # entry_id is the offline queue's client-generated id: a resend of an
     # entry that already landed (the response was lost on the way back)
     # returns that entry instead of filing a duplicate or re-running the LLM.
     if entry_id is not None:
         existing = session.get(EvidenceEntry, entry_id)
         if existing is not None:
-            return existing, []
+            return existing, [], None
     entry = EvidenceEntry(source_type=source_type, raw_input=text)
     if entry_id is not None:
         entry.id = entry_id
@@ -163,11 +167,14 @@ def record_evidence_and_extract(
     session.refresh(entry)
 
     if not settings.skill_extraction_enabled:
-        return entry, []
+        return entry, [], None
 
-    matches = llm.extract_and_match_text(text, existing_skills_payload(session), settings)
+    try:
+        matches = llm.extract_and_match_text(text, existing_skills_payload(session), settings)
+    except llm.LLMRequestError as exc:
+        return entry, [], str(exc)
     linked = apply_matches(session, entry.id, matches)
-    return entry, linked
+    return entry, linked, None
 
 
 def find_activity_type_by_label(session: Session, label: str) -> ActivityType | None:

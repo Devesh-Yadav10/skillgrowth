@@ -2,16 +2,18 @@
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { api, NetworkError } from '../api'
 import { tagStyle } from '../hue'
+import { warnIfExtractionFailed } from '../llmError'
 import { enqueue, newId } from '../offlineQueue'
 
 const PAGE_SIZE = 50
 const MAX_HIGHLIGHT_SEARCH_PAGES = 10
 
 const { t, locale } = useI18n()
+const router = useRouter()
 const route = useRoute()
 const entries = ref([])
 const loading = ref(true)
@@ -243,13 +245,15 @@ async function submit() {
   submitting.value = true
   const payload = { ...form, id: newId(), captured_at: new Date().toISOString() }
   try {
+    let warned = false
     if (certFile.value) {
-      await api.addImageEvidence(certFile.value)
+      warned = warnIfExtractionFailed(await api.addImageEvidence(certFile.value), router)
     }
-    await api.addLearning(payload)
+    const result = await api.addLearning(payload)
+    warned = warned || warnIfExtractionFailed(result, router)
     resetForm()
     await Promise.all([reload(), loadMonths()])
-    ElMessage.success(t('timeline.added'))
+    if (!warned) ElMessage.success(t('timeline.added'))
   } catch (e) {
     // A certificate image can't be held in the offline queue, so an
     // activity with one attached still fails here as before.
