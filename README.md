@@ -103,89 +103,35 @@ request flow.
 
 ## Features
 
-Full feature list: [docs/FEATURES.md](docs/FEATURES.md) ([日本語](docs/FEATURES.ja.md)).
+Every feature in detail: [docs/FEATURES.md](docs/FEATURES.md) ([日本語](docs/FEATURES.ja.md)).
 
-- **Dashboard** — career path goals (this year / 5 years / 10 years,
-  optional, editable with a full — paginated — history of past edits), a
-  monthly bar chart of skill-improving actions, a category breakdown
-  chart, and a quick update box.
-- **Vision** — one free-form text box for a rough sketch of the kind of
-  career you're aiming for, with no time horizon or structure — a looser
-  complement to the Dashboard's three specific goals.
-- **Self Feedback** — periodic self-review on any date you choose: what
-  you did, your reflection on it, and what to carry forward, side by
-  side. Fully editable and deletable, unlike the append-only activity
-  log elsewhere in the app.
-- **Profile** — education, employment, and projects (standalone or linked to
-  an employer), each addable, editable in place, and deletable. Free-text
-  descriptions also feed skill extraction.
-- **Portfolio** — deliverables and work samples: title, description (not
-  fed into skill extraction), any number of links, and any number of
-  uploaded files (PDF, spreadsheets, photos, up to 10MB each). Can
-  optionally link to a standalone project, never one tied to an employer.
-- **Skills** — the current skill picture derived from the activity log;
-  supports adding a skill directly by name, editing a skill's name/category
-  in place, or importing a batch from a `name,category` CSV file.
-- **Resume Import** — upload an existing resume (`.docx` or `.pdf`) and let
-  the LLM draft Education/Employment/Project/Certification/Self-PR entries
-  from it.
-  Nothing is saved until you review and confirm each item; skills found in
-  the resume get linked to the project(s) they came from (so they show up
-  in Skills and the Skill Network) rather than registered as a
-  disconnected list.
-- **Activity** — add a reading/talk/certification entry (with optional
-  certificate image upload for OCR extraction) and browse a chronological
-  feed of everything that's been added, in one page.
-- **Certifications** — a dedicated page listing every certification with
-  its acquisition date and an optional expiry date (flagged once past),
-  separate from Activity's own "Certifications only" filter — this is
-  also the only place a certification's structured fields can be edited
-  after the fact. A second tab tracks certifications you're considering
-  or have scheduled to take, with a "Mark as acquired" action that
-  converts a candidate into a regular certification entry.
-- **Bookmarks** — a simple list of links you want to keep for later (a
-  Qiita/Zenn article, etc.): URL, a manually entered title, and an
-  optional memo. No automatic title fetching, no LLM involvement.
-- **Skill Network** — a force-directed graph showing how skills connect to
-  the certifications, education, employment, projects, and portfolio
-  pieces that back them. Deliberately excludes day-to-day activity
-  entries (reading, talks, quick updates), so the graph stays readable no
-  matter how long you've used the app. Label wrap width, node spacing, and
-  edge length are adjustable and remembered per-browser.
-- **Resume** — a Self PR field (kept as paginated history, most recent
-  used) plus a resume generator that fills a fixed Markdown template from
-  your current data — **no LLM involved**, rendered and downloadable, with
-  past generations kept as browsable snapshots, any of which can be edited
-  directly as Markdown afterward. Vision, Career Goals, and a combined
-  "Activities & Links" section (profile links, portfolio items, and
-  opted-in activity types like talks given) can optionally be included
-  too, each behind its own off-by-default toggle; a Personal Values field
-  is included by default. Alongside that,
-  upload your own `.docx` template with tags like `{{p self_pr }}`, or a
-  `.md` template with plain `{{ self_pr }}` tags, and generate a filled
-  copy of either — also no LLM involved, with per-section bullet-list/table
-  layout chosen from the UI.
-- **AI Career Support** — the only features that call an LLM on demand:
-  Career Consult (a saved, multi-turn chat with an AI career consultant,
-  grounded in your actual skills/activity/history/goals on every
-  message, with an optional agent persona such as a tech lead mentor or
-  a job change advisor), growth guidance toward each Dashboard goal, and a
-  job-posting gap check (paste a job description to see which of its
-  requirements you already meet).
-- **Settings** — language, theme (light/dark/system) and an accent color,
-  the LLM connection (base URL / API key / model, with a test button), a
-  skill extraction toggle (**off by default** — turn it on to have Quick
-  update/Activity/Profile text automatically run through the LLM; off,
-  those saves are instant with no LLM call), a full data backup download,
-  restoring from a backup file, and an About panel with the app version
-  and license.
-- **Works from your phone, even offline** — installable to the home
-  screen, and a check-in, activity, or bookmark added with no connection
-  waits on the device and is sent automatically once the server is
-  reachable again (with the time you wrote it, never duplicated).
-- A **Contribute** button lives in the sidebar on every page (above the
-  copyright line) — skillgrowth is MIT-licensed and issues/PRs are
-  genuinely welcome.
+### Record what you do
+- **Quick update** — one line on the Dashboard; the skills in it are extracted for you.
+- **Activity** — books, talks and certifications (with a certificate photo), in one chronological feed you can correct or prune.
+- **Profile** — education, employment and projects.
+- **Resume Import** — draft all of that from an existing `.docx`/`.pdf` resume; nothing is saved until you confirm each item.
+- **Portfolio & Bookmarks** — work samples with links and files, and articles worth keeping.
+
+### See where you stand
+- **Skills** — every skill with its category, a 1–5 proficiency and years of experience computed from your projects.
+- **Certifications** — earned ones with expiry dates, plus the ones you're planning to take.
+- **Skill Network** — a graph of your skills and the jobs, projects and certifications behind them.
+- **Dashboard** — monthly activity and skill-category charts.
+
+### Plan where you're going
+- **Vision & career goals** — a free-form vision, plus this-year / 5-year / 10-year goals with their edit history.
+- **Self Feedback** — dated reviews: what you did, how it went, what to carry forward.
+- **AI Career Support** — a career-consultant chat grounded in your data, growth guidance toward your goals, and a job-posting gap check. The only features that call an LLM on demand.
+
+### Produce documents
+- **Resume** — a Markdown resume from a fixed template, your own Word or Markdown template, or a Japanese rirekisho — all filled from your data without an LLM.
+
+### Run it your way
+- **Self-hosted** — one Docker container and a SQLite file; optional Basic Auth and HTTPS (Caddy).
+- **Any OpenAI-compatible LLM, or none** — OpenAI, Claude, a local Ollama…; skill extraction is off until you turn it on.
+- **Phone and offline** — installable as a PWA; entries made offline are sent when you're back online.
+- **English / 日本語**, light/dark themes, full backup & restore, and one-click sample data.
+- **Extensions & MCP** — consultant personas, a Slack integration, and an opt-in MCP server.
 
 ## Screenshots
 

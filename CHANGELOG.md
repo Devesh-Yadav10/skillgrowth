@@ -33,6 +33,12 @@ commit as the change, moved into a dated section when a release is cut).
 - Skill Network: labels break between words instead of mid-word, and sit
   below their node.
 - `docs/ROADMAP.md` no longer points to a private issue tracker.
+- README: the feature list is regrouped by what you do (record, see where
+  you stand, plan, produce documents, run it your way), one line per
+  feature, with the details left to `docs/FEATURES.md`.
+- README demo GIF re-recorded from the current UI (233 KB, down from 4 MB).
+- `docs/ROADMAP.md`: "Docs match reality" is now checked; all five
+  required items for 1.0 are met.
 
 - Resume Import's subtitle and file button now say PDF is accepted too
   (it has been since 0.5.0; only the label still said `.docx`).

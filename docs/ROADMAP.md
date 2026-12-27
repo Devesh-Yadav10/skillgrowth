@@ -47,7 +47,7 @@ rather than "probably fine, hasn't broken yet."
   or other destructive schema entry in its history. Re-checked
   2026-12-27: still true through 0.8.0 (the only `DELETE` in `app/db.py`
   clears the derived `search_index` table before rebuilding it).
-- [ ] **Docs match reality.** `README.md`, `docs/FEATURES.md` /
+- [x] **Docs match reality.** `README.md`, `docs/FEATURES.md` /
   `FEATURES.ja.md`, `docs/ARCHITECTURE.md`, `docs/CONTRIBUTING.md`, and
   `SECURITY.md` accurately describe what's actually implemented, with
   no stale sections left over from removed/changed features.
@@ -73,10 +73,9 @@ rather than "probably fine, hasn't broken yet."
     PDF, the Word template hint saying the Markdown card is "above") were
     fixed.
 
-  Still unchecked because of the one known stale asset left:
-  `docs/images/demo-quick-update.gif` was recorded on 0.7.3 and still
-  shows the old "AI Integration" link label and no Getting started card.
-  Everything else is done: on 2026-12-27 `ARCHITECTURE.md` was also
+  The last stale asset, `docs/images/demo-quick-update.gif` (recorded
+  on 0.7.3), was re-recorded from the current UI on 2026-12-27. Also on
+  2026-12-27, `ARCHITECTURE.md` was
   read line by line against the code (every field of its ER diagram
   checked against `app/models.py`, every table now on it), and the 11
   drifts found were fixed — see `CHANGELOG.md`.
