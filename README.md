@@ -5,15 +5,37 @@
 # skillgrowth
 
 [![CI](https://github.com/tkm112345/skillgrowth/actions/workflows/ci.yml/badge.svg)](https://github.com/tkm112345/skillgrowth/actions/workflows/ci.yml)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/tkm112345/skillgrowth/codeql.yml?branch=main&label=CodeQL)](https://github.com/tkm112345/skillgrowth/actions/workflows/codeql.yml)
 [![Release](https://img.shields.io/github/v/release/tkm112345/skillgrowth?style=flat&label=Latest%20version)](https://github.com/tkm112345/skillgrowth/releases)
 [![License: MIT](https://img.shields.io/github/license/tkm112345/skillgrowth?style=flat)](LICENSE)
+<br>
+[![Docker image](https://img.shields.io/badge/docker-ghcr.io-2496ED?logo=docker&logoColor=white)](https://github.com/tkm112345/skillgrowth/pkgs/container/skillgrowth)
+[![Self-hosted](https://img.shields.io/badge/self--hosted-your%20data%2C%20your%20server-4c1)](#quick-start)
+[![LLM](https://img.shields.io/badge/LLM-any%20OpenAI--compatible%20%28optional%29-8A2BE2)](#example-llm-configurations)
+[![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white)](docs/FEATURES.md)
+[![Languages](https://img.shields.io/badge/UI-English%20%7C%20%E6%97%A5%E6%9C%AC%E8%AA%9E-blue)](README.ja.md)
+<br>
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Vue 3](https://img.shields.io/badge/Vue-3-4FC08D?logo=vuedotjs&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 
 [日本語](README.ja.md)
 
 </div>
 
-A self-hosted tool for your career and skill growth that grows together
-with you, instead of asking you to fill out a static profile once.
+**Write down what you did. skillgrowth turns it into a skill map and a
+resume you can send.** Self-hosted, so your career record stays on your
+own server.
+
+- **Log as you go** — a one-line quick update, a certificate photo, a book
+  or talk, a project. Or import your existing resume (`.docx`/`.pdf`) to
+  start with your history already filled in.
+- **Skills extracted for you** — any OpenAI-compatible LLM (OpenAI,
+  Claude, a local Ollama...) pulls skills out of each entry, with years of
+  experience from your projects. Optional: everything else works without one.
+- **Resume on demand** — Markdown, your own Word template, or a Japanese
+  rirekisho/shokumu-keirekisho, generated from your data without an LLM.
 
 **Who it's for:** working professionals building their career over the
 long term — but it's especially useful if you're actively job hunting or
@@ -21,17 +43,17 @@ considering a change, since your skills, activity, and history are
 already organized into a ready-to-use resume the moment you need one,
 instead of having to reconstruct them from memory under time pressure.
 
+Quick update → skill extraction → the extracted skills showing up on the
+Skills page, the core evidence-to-skill loop skillgrowth is built around:
+
+![A quick update being typed in, submitted, and the two skills it extracted appearing on the Skills page](docs/images/demo-quick-update.gif)
+
 > **A note on terminology:** every "skill" in this app is one of *your own*
 > career/professional skills (e.g. "Python", "public speaking", "project
 > management") — not an AI "skill" in the sense of a Claude Code Skill, an
 > LLM plugin, or an agent capability. skillgrowth tracks skills that belong
 > to you as a person; the LLM it optionally talks to is just a tool it
 > uses to extract and match them, not a source of skills itself.
-
-Quick update → skill extraction → the extracted skills showing up on the
-Skills page, the core evidence-to-skill loop skillgrowth is built around:
-
-![A quick update being typed in, submitted, and the two skills it extracted appearing on the Skills page](docs/images/demo-quick-update.gif)
 
 ## Why
 

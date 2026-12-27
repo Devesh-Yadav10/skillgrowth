@@ -30,6 +30,10 @@ commit as the change, moved into a dated section when a release is cut).
   and stale details are corrected (`mcp` pin, MCP tool list, reset-all's
   upload directories, the four `select_only` tables, the route list, the
   SPA fallback's path check).
+- README (English and Japanese): the opening now says in one line what
+  the app does, followed by three bullets (log, extract, generate), with
+  more badges (CodeQL, Docker image, self-hosted, LLM, PWA, UI languages,
+  stack). The terminology note moved below the demo.
 - Routine Dependabot dependency bumps (sqlmodel, openai, marked, vitest,
   eslint-plugin-vue, codeql-action).
 
