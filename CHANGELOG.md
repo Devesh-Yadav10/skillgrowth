@@ -9,6 +9,21 @@ commit as the change, moved into a dated section when a release is cut).
 
 ## [Unreleased]
 
+### Changed
+
+- Resume Import's subtitle and file button now say PDF is accepted too
+  (it has been since 0.5.0; only the label still said `.docx`).
+- The Word template hint on the Resume page no longer calls the Markdown
+  template card "above" — it sits below.
+- README screenshots retaken from the current UI.
+- `docs/ROADMAP.md` re-checked against 0.8.0: the core-loop item is now
+  met (no new page or nav item since 0.5.0), and the docs audit result
+  and its remaining gap (the demo GIF) are recorded.
+- `docs/ARCHITECTURE.md` points to FastAPI's `/docs` as the full API
+  reference.
+- Routine Dependabot dependency bumps (sqlmodel, openai, marked, vitest,
+  eslint-plugin-vue, codeql-action).
+
 ## [0.8.0] - 2026-12-27
 
 ### Added

@@ -2,9 +2,10 @@
 
 skillgrowth is currently `0.x` — under [SemVer](https://semver.org/),
 that means "anything may still change," and this project has used it
-that way: most releases so far have been additive feature drops, cut
-as patch bumps regardless of size (see `CLAUDE.md`'s "Versioning and
-releases" for the patch-vs-minor rule now in effect going forward).
+that way: most releases have been additive feature drops. Early ones
+were cut as patch bumps regardless of size; since 0.5.0 the
+patch-vs-minor rule in `CLAUDE.md`'s "Versioning and releases" decides
+the digit.
 
 `v1.0.0` is a deliberate milestone, not something that falls out
 automatically from a version-bump rule. It marks the point where the
@@ -14,7 +15,7 @@ rather than "probably fine, hasn't broken yet."
 
 ## Checklist
 
-- [ ] **Core loop is feature-complete.** The pages that make up the
+- [x] **Core loop is feature-complete.** The pages that make up the
   Concept page's five-step loop (Vision → track skills/activity →
   record education/work/projects → reflect against Vision → prepare for
   the next career move — Dashboard, Vision, Self Feedback, Profile,
@@ -22,16 +23,20 @@ rather than "probably fine, hasn't broken yet."
   AI Career Support)
   are all in place, and recent releases have stopped adding *new
   pages/nav items* — only refinements to what's already there.
-  **Not yet** (checked 2026-10-04): the most recent release, 0.4.0,
-  added a new nav item (Resume Import), so this hasn't held true for
-  even one full release cycle yet.
+  Verified 2026-12-27: the last new page/nav item was Bookmarks in
+  0.5.0 (2026-10-05); across the six releases since (0.5.1 through
+  0.8.0), `frontend/src/router` has no added or removed route and the
+  sidebar menu in `frontend/src/App.vue` has no added or removed item —
+  they refined existing pages, added backend capabilities (MCP server,
+  extensions, offline queue) and fixed bugs.
 - [x] **Self-hosting operational basics are in place.** Health check
   (`GET /api/health`, done), an optional access gate for internet-facing
   instances (`SKILLGROWTH_BASIC_AUTH_*`, done), PWA installability
   (done) — the baseline for "I can run this on my own server and
   trust it to behave." Verified 2026-10-04: all three present in
   `app/main.py`, `app/basic_auth.py`, and `frontend/vite.config.js`'s
-  `VitePWA` setup.
+  `VitePWA` setup. Re-checked 2026-12-27: unchanged, and the Docker
+  image now also runs as a non-root user.
 - [x] **Schema migrations stay additive-only.** `app/db.py`'s
   `_ensure_column`/`_ensure_index` approach (see
   `docs/ARCHITECTURE.md`'s "Schema changes with no migration tool") has
@@ -39,7 +44,9 @@ rather than "probably fine, hasn't broken yet."
   becomes an explicit promise for existing installs' upgrade path, not
   just incidental practice. Verified 2026-10-04: every call in
   `app/db.py` adds a column/index; `CHANGELOG.md` has no `ALTER`/`DROP`
-  or other destructive schema entry in its history.
+  or other destructive schema entry in its history. Re-checked
+  2026-12-27: still true through 0.8.0 (the only `DELETE` in `app/db.py`
+  clears the derived `search_index` table before rebuilding it).
 - [ ] **Docs match reality.** `README.md`, `docs/FEATURES.md` /
   `FEATURES.ja.md`, `docs/ARCHITECTURE.md`, `docs/CONTRIBUTING.md`, and
   `SECURITY.md` accurately describe what's actually implemented, with
@@ -48,14 +55,37 @@ rather than "probably fine, hasn't broken yet."
   against `app/routers/`, `app/models.py`, `frontend/src/router`, and
   `Makefile`; found and fixed two drifts (README's stale "no resume/CV
   parsing" claim, and a missing rirekisho mention in the backup
-  description — see `CHANGELOG.md`). Left unchecked because the audit
-  wasn't exhaustive line-by-line across all of `ARCHITECTURE.md`'s 1000+
-  lines, and screenshots/OpenAPI docs weren't cross-checked.
+  description — see `CHANGELOG.md`). 
+  **Re-audited 2026-12-27** (also covering `README.ja.md`):
+  - Every concrete reference in those files was checked mechanically
+    against the code: 66 `METHOD /path` endpoints against `/openapi.json`,
+    116 file paths, 23 `file::symbol` references, 63 `Model.field`
+    references, 40 environment variables and 8 `make` targets — none
+    broken (detectors confirmed with a deliberately broken test document).
+  - Reverse check: the 79 OpenAPI endpoints no doc names explicitly are
+    the CRUD behind features `FEATURES.md`/`FEATURES.ja.md` do describe;
+    `ARCHITECTURE.md` now points to `/docs` as the full reference.
+  - Every backend change since the previous audit (0.5.0 → 0.8.0) has a
+    matching `ARCHITECTURE.md` section, and every user-facing one appears
+    in both `FEATURES` files.
+  - The six README screenshots were retaken from 0.8.x with the sample
+    data; two UI strings that had drifted (Resume Import not mentioning
+    PDF, the Word template hint saying the Markdown card is "above") were
+    fixed.
+
+  Still unchecked because of the one known stale asset left:
+  `docs/images/demo-quick-update.gif` was recorded on 0.7.3 and still
+  shows the old "AI Integration" link label and no Getting started card.
+  Beyond that, `ARCHITECTURE.md`'s prose was spot-checked rather than
+  read line by line against the code, so a subtle behavioral
+  description could still be out of date.
 - [x] **CI is consistently green.** `make check` passes on `main`, and
   dependency updates (Dependabot) are being kept current rather than
   piling up. Verified 2026-10-04: latest CI run on `main` is green, zero
   open PRs (`gh pr list`), and the last 10 Dependabot PRs were all
-  merged same-day or within days of opening.
+  merged same-day or within days of opening. Re-checked 2026-12-27:
+  the last 10 CI runs on `main` are green and the six open Dependabot
+  PRs were merged the same day (zero open PRs again).
 
 ## Not a hard requirement, but worth weighing
 
@@ -67,6 +97,7 @@ rather than "probably fine, hasn't broken yet."
   and this project's `v1.0.0` decision doesn't have to wait on it. It's
   listed here because it's a common informal bar other maintainers use
   before calling something 1.0, not because this project requires it.
+  As of 2026-12-27: no outside issues or PRs yet, 0 stars, 1 fork.
 
 ## What v1.0.0 changes going forward
 

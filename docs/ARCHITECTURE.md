@@ -4,6 +4,10 @@
 
 - **Backend**: FastAPI + SQLModel (SQLite), Python 3.12. Talks to an
   OpenAI-compatible chat completions endpoint via the `openai` SDK.
+  FastAPI's generated API reference is served at `/docs` (Swagger UI) and
+  `/openapi.json` — the authoritative list of every endpoint and its
+  request/response schema; this document only names the ones whose
+  behavior needs explaining.
 - **Frontend**: Vue 3 + Vite + Element Plus + vue-router + vue-i18n +
   ECharts (via vue-echarts). Built to static assets and served by FastAPI in
   production (see `app/main.py`'s SPA fallback route and the multi-stage
