@@ -76,9 +76,10 @@ rather than "probably fine, hasn't broken yet."
   Still unchecked because of the one known stale asset left:
   `docs/images/demo-quick-update.gif` was recorded on 0.7.3 and still
   shows the old "AI Integration" link label and no Getting started card.
-  Beyond that, `ARCHITECTURE.md`'s prose was spot-checked rather than
-  read line by line against the code, so a subtle behavioral
-  description could still be out of date.
+  Everything else is done: on 2026-12-27 `ARCHITECTURE.md` was also
+  read line by line against the code (every field of its ER diagram
+  checked against `app/models.py`, every table now on it), and the 11
+  drifts found were fixed — see `CHANGELOG.md`.
 - [x] **CI is consistently green.** `make check` passes on `main`, and
   dependency updates (Dependabot) are being kept current rather than
   piling up. Verified 2026-10-04: latest CI run on `main` is green, zero

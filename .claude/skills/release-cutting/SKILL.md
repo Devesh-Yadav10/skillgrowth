@@ -24,7 +24,15 @@ now if `Unreleased` turned out to contain a minor-worthy `### Added`.
    ## [0.2.4] - 2026-09-24
    ```
    (Keep an empty `## [Unreleased]` heading above it for the next round of
-   changes.)
+   changes.) Then update the link references at the bottom of the file:
+   point `[Unreleased]` at the new tag and add a line for the new version
+   comparing it with the previous tag, e.g.:
+   ```
+   [Unreleased]: https://github.com/tkm112345/skillgrowth/compare/v0.2.4...HEAD
+   [0.2.4]: https://github.com/tkm112345/skillgrowth/compare/v0.2.3...v0.2.4
+   ```
+   Without that line the new heading renders as plain text instead of a
+   diff link.
 2. Commit that change (this repo pushes directly to `main`, no PR — see
    `CLAUDE.md`).
 3. Tag and publish:

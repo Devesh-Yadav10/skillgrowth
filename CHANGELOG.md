@@ -23,6 +23,13 @@ commit as the change, moved into a dated section when a release is cut).
   reference.
 - `CHANGELOG.md`'s version compare links, which stopped at 0.2.3, now
   cover every release through 0.8.0.
+- `docs/ARCHITECTURE.md` read line by line against the code: the ER
+  diagram gains the fields and tables it was missing (`Project` dates,
+  `SelfPR`, `SampleDataRecord`, the legacy `ReflectionLog`, ...), the
+  extraction sequence shows the commit-first / `extraction_error` flow,
+  and stale details are corrected (`mcp` pin, MCP tool list, reset-all's
+  upload directories, the four `select_only` tables, the route list, the
+  SPA fallback's path check).
 - Routine Dependabot dependency bumps (sqlmodel, openai, marked, vitest,
   eslint-plugin-vue, codeql-action).
 

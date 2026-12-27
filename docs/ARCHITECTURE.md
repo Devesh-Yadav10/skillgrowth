@@ -81,8 +81,9 @@ unreadable hash-like string); routes with no explicit `operation_id` are
 simply never in the list, so nothing needs to be enumerated on the
 exclude side. The whitelist deliberately covers only read, add, and
 update operations — reading
-(skills/activity/certifications/bookmarks/profile/portfolio/self
-feedback/self PR/goals/vision) plus adding or updating those same
+(skills/activity and activity types/certification candidates/bookmarks/
+profile/portfolio/self feedback/self PR/goals/vision/personal values) plus
+adding or updating those same
 resources — and excludes:
 
 - every `DELETE` endpoint (a wrong tool call must not be able to erase
@@ -111,7 +112,8 @@ app-wide gate) is intentionally unused here.
 **Dependency note**: `fastapi-mcp` 0.4.0 (latest on PyPI as of writing)
 still calls the `mcp` SDK's 1.x `Server(name, description)` positional
 constructor, which `mcp>=2.0` broke by making `description` keyword-only —
-`requirements.txt` pins `mcp>=1.12.0,<2.0.0` until fastapi-mcp catches up
+`requirements.txt` pins `mcp` to a 1.x release and
+`.github/dependabot.yml` ignores `mcp>=2.0` until fastapi-mcp catches up
 with the 2.x API. Without this pin, `setup_mcp(app)` raises a `TypeError`
 at import time whenever the gate is enabled.
 
@@ -207,6 +209,7 @@ erDiagram
     datetime first_observed_at
     datetime last_observed_at
     int proficiency "nullable, 1-5, set manually on the Skills page"
+    bool include_in_resume "default true, see Skill.include_in_resume below"
   }
   SkillLink {
     string evidence_id
@@ -235,6 +238,8 @@ erDiagram
     string employment_id "nullable, standalone if null"
     string title
     string role
+    date start_date "nullable; feeds years of experience"
+    date end_date "nullable, null = ongoing"
     text description
   }
   LearningActivity {
@@ -266,6 +271,7 @@ erDiagram
   CareerGoal {
     string horizon "this_year/5_years/10_years, primary key"
     text description "current value only"
+    datetime updated_at
     bool include_in_resume "default false — opt-in, see 'Resume export (no LLM)'"
   }
   CareerGoalHistory {
@@ -305,6 +311,18 @@ erDiagram
     string id
     text content
     datetime generated_at
+    datetime edited_at "nullable, set by a hand edit"
+  }
+  SelfPR {
+    string id
+    text content
+    datetime created_at
+    bool is_selected "exactly one row, the one the resume uses"
+  }
+  SampleDataRecord {
+    string id
+    string table_name
+    string record_id "row id created by load-sample, or a CareerGoal horizon"
   }
   ResumeTemplate {
     string id
@@ -348,6 +366,7 @@ erDiagram
     string openai_api_key
     string llm_model
     string llm_vision_model
+    bool skill_extraction_enabled "off = entries are saved with no LLM call"
     string consult_custom_instructions "appended to CONSULT_SYSTEM_PROMPT for Career Consult only"
     string disabled_extensions "comma-separated consult_agents extension ids switched off"
   }
@@ -372,6 +391,11 @@ erDiagram
     string title "manually entered, no automatic fetch"
     text memo
     datetime created_at
+  }
+  ReflectionLog {
+    string id
+    text note
+    datetime created_at "legacy: no endpoint writes it any more; kept so backups still round-trip"
   }
   Project ||--o{ PortfolioItem : "optional, standalone projects only"
   PortfolioItem ||--o{ PortfolioLink : "has"
@@ -553,9 +577,11 @@ sequenceDiagram
 
   UI->>API: POST (text, e.g. a quick update)
   API->>Svc: record_evidence_and_extract(text)
-  Svc->>DB: insert EvidenceEntry
+  Svc->>DB: insert + commit EvidenceEntry
+  Note over Svc: skill extraction off → return (entry, [], None)
   Svc->>DB: read existing Skill list
   Svc->>LLM: extract_and_match_text(text, existing skills)
+  Note over Svc,LLM: LLMRequestError → return (entry, [], reason)
   LLM-->>Svc: [{mention_text, skill_id|null, name, category}]
   loop each match
     alt skill_id present
@@ -565,8 +591,8 @@ sequenceDiagram
     end
     Svc->>DB: insert SkillLink
   end
-  Svc-->>API: (EvidenceEntry, [Skill])
-  API-->>UI: linked skills
+  Svc-->>API: (EvidenceEntry, [Skill], None)
+  API-->>UI: linked skills (+ extraction_error)
 ```
 
 Certification images go through the analogous
@@ -588,7 +614,7 @@ free text to extract from.
 
 Full resume parsing was deliberately not built for a long time: a personal
 resume's layout varies too much for reliable LLM extraction. The
-reconsideration (see "Portfolio backup" above for the same kind of
+reconsideration (see "Portfolio backup" below for the same kind of
 documented-constraint-first design) landed on a narrower version of the
 feature rather than reversing the original call outright:
 `POST /api/resume-import/extract` (`app/routers/resume_import.py`) reads an
@@ -688,8 +714,8 @@ decision than a simple rename and isn't something this endpoint does.
 
 `Skill.include_in_resume` (default `True`) is a separate, narrower toggle:
 `PUT /api/skills/{id}/resume-inclusion` flips it without touching
-name/category, and `build_resume_markdown`'s Skills-section query is the
-only place that filters on it. Turning it off doesn't remove the skill
+name/category, and the Skills query in `gather_resume_context` (shared
+by every resume output) is the only place that filters on it. Turning it off doesn't remove the skill
 from anywhere else — the current-skill view, the Dashboard's action
 chart, gap checks against it — it only means the resume template skips
 it, since
@@ -732,10 +758,11 @@ backup-shaped dict that `GET /api/backup/export` produces.
 
 Every imported row gets a **freshly generated id** — old ids from the
 payload are only used as lookup keys, in per-request maps
-(`evidence_id_map`, `skill_id_map`, `employment_id_map`), to remap foreign
-keys (`SkillLink.evidence_id`/`skill_id`, `Education`/`Employment`/
-`Project`/`LearningActivity.evidence_id`, `Project.employment_id`) onto the
-new rows. This makes import purely additive and safe to run repeatedly:
+(`evidence_id_map`, `skill_id_map`, `employment_id_map`, and the
+`project_id_map`/`portfolio_item_id_map`/consult-session maps described
+in their own sections), to remap foreign keys (`SkillLink.evidence_id`/
+`skill_id`, `Education`/`Employment`/`Project`/`LearningActivity.evidence_id`,
+`Project.employment_id`, ...) onto the new rows. This makes import purely additive and safe to run repeatedly:
 nothing is ever deleted or updated by id. The one exception is
 `CareerGoal`, which is keyed by `horizon` rather than `id` — import only
 fills in a horizon whose `description` is still empty, so it can never
@@ -797,8 +824,10 @@ same helper can cover more list endpoints later if wanted.
 the `Settings` singleton and the 5 default `ActivityType` rows — the
 same starting point a fresh install gets, `Settings` included (unlike
 every other path in this section, which deliberately never touches
-`Settings`). Uploaded files under `PORTFOLIO_DIR`/`RESUME_TEMPLATE_DIR`
-are deleted too, since the rows referencing them are gone.
+`Settings`). Uploaded files under every upload directory
+(`PORTFOLIO_DIR`, `RESUME_TEMPLATE_DIR`, `RESUME_MD_TEMPLATE_DIR`,
+`PERSONAL_INFO_DIR`, `RIREKISHO_TEMPLATE_DIR`, `UPLOAD_DIR`) are deleted
+too, since the rows referencing them are gone.
 
 Critically, this operates on `session.get_bind()` — the engine the
 current request's `session` is actually bound to — never the
@@ -1082,8 +1111,9 @@ whatever's newest":
   uses. `app/services.py::select_only(session, entry)` enforces the
   invariant: it clears `is_selected` on every other row of `entry`'s table
   before setting it on `entry`, inside the same transaction — shared (not
-  reimplemented per table) by `SelfPR`/`ResumeTemplate`/`RirekishoTemplate`,
-  the three "exactly one selected row" tables in this app. `POST
+  reimplemented per table) by `SelfPR`/`ResumeTemplate`/`ResumeMdTemplate`/
+  `RirekishoTemplate`, the four "exactly one selected row" tables in this
+  app. `POST
   /api/self-pr` calls it on the row it just created (a fresh pitch becomes
   the one used, matching the old "always latest" behavior by default);
   `PUT /api/self-pr/{id}/select` calls it on an arbitrary existing row, so
@@ -1457,8 +1487,8 @@ visible in `docker compose logs` at the time.
 ## Frontend routing
 
 The SPA has one route per top-level concern (Concept, Dashboard, Vision,
-Self Feedback, Skills, Activity, Certifications, Profile, Portfolio, Skill
-Network, Resume, AI Career Support, Settings), listed in
+Self Feedback, Skills, Activity, Certifications, Profile, Portfolio, Resume
+Import, Bookmarks, Skill Network, Resume, AI Career Support, Settings), listed in
 `frontend/src/router/index.js`. Activity (`Timeline.vue`) doubles as what
 used to be a separate Learning Log page — see "Activity ⨯ Learning Log
 merge" below. `/consult/:id` (`Consult.vue`) is the one exception to
@@ -1480,8 +1510,8 @@ directly; only a path that isn't a real file falls through to
 `index.html` unconditionally, so `<link rel="icon" href="/favicon.svg">`
 and any code requesting `/favicon.svg` directly — e.g. the sidebar brand
 mark — silently got back HTML instead of the SVG.) The path is resolved
-and checked against the dist root (`candidate.is_relative_to(DIST_ROOT)`)
-before serving, since `full_path` is attacker-controlled input and a naive
+and checked against the dist root (`os.path.normpath` of the join must
+start with `DIST_ROOT` plus a separator) before serving, since `full_path` is attacker-controlled input and a naive
 join would allow `../../` traversal outside the dist directory.
 
 ## Activity ⨯ Learning Log merge
