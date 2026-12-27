@@ -382,7 +382,10 @@ outside the image, so upgrading is: back up, get the new version, restart.
    cp -a data data.bak-$(date +%Y%m%d)
    ```
    (Settings → Data backup is a handy extra copy, but it holds certificate
-   images by path only, so the folder copy is the complete one.)
+   images by path only, so the folder copy is the complete one.) The
+   folder also holds `secret.key`, which decrypts the stored LLM API key;
+   without it you'd just re-enter the key in Settings. To keep that key
+   out of `data/`, set `SKILLGROWTH_SECRET_KEY` instead.
 2. Get the new version and start it:
    ```bash
    git pull && docker compose up --build -d          # cloned repo

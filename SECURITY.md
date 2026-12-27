@@ -23,6 +23,23 @@ attacker could read, modify, or execute).
 This is a single-maintainer project — there's no fixed SLA, but reports
 are read and acknowledged as soon as possible.
 
+## How the repository protects its build
+
+- Every GitHub Action is pinned to a full commit SHA, and the repository
+  only allows GitHub's own, verified-creator and a short list of named
+  actions to run at all.
+- Workflows get a read-only token by default, each job asks only for the
+  permissions it needs, checkouts don't keep the token on disk, and no
+  workflow uses `pull_request_target`. The repository has no Actions
+  secrets; the only write token (`packages: write`) exists in the image
+  publish job, which runs on `v*` tags that only the maintainer can push.
+- Pull requests from outside contributors need the maintainer's approval
+  before any workflow runs.
+- Python dependencies are hash-pinned (`requirements.txt` is generated
+  from `requirements.in`), npm installs from the lockfile with
+  `--ignore-scripts`, and CI runs `pip-audit`, `npm audit`, CodeQL and
+  gitleaks on every push and pull request.
+
 ## Scope
 
 skillgrowth is meant to be run as a single-user, self-hosted instance

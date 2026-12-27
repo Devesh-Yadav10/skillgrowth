@@ -3,6 +3,7 @@ __pycache__/
 .venv/
 .env
 data/*.db
+data/secret.key
 data/uploads/*
 !data/uploads/.gitkeep
 data/logs/*

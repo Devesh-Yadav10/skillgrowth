@@ -34,7 +34,7 @@ def test_get_settings_masks_api_key(client):
 
 
 def test_put_settings_with_masked_key_keeps_existing_key(client, monkeypatch):
-    from app import llm
+    from app import crypto, llm
 
     client.put(
         "/api/settings",
@@ -72,7 +72,7 @@ def test_put_settings_with_masked_key_keeps_existing_key(client, monkeypatch):
             "llm_vision_model": "gpt-4o-mini",
         },
     )
-    assert seen["key"] == "real-secret-key"
+    assert crypto.reveal(seen["key"]) == "real-secret-key"
 
 
 def test_test_settings_reports_success(client, monkeypatch):

@@ -85,3 +85,11 @@ def test_security_headers_on_api_and_rejected_responses(client):
         assert resp.headers["X-Content-Type-Options"] == "nosniff"
         assert resp.headers["X-Frame-Options"] == "DENY"
         assert resp.headers["Referrer-Policy"] == "same-origin"
+        assert "script-src 'self'" in resp.headers["Content-Security-Policy"]
+
+
+def test_api_reference_pages_are_exempt_from_csp(client):
+    resp = client.get("/docs")
+    assert resp.status_code == 200
+    assert "Content-Security-Policy" not in resp.headers
+    assert resp.headers["X-Frame-Options"] == "DENY"

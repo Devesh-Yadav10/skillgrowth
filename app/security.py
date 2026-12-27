@@ -11,6 +11,19 @@ SECURITY_HEADERS = {
     "Referrer-Policy": "same-origin",
 }
 
+# Everything the SPA loads comes from this origin. 'unsafe-inline' is only
+# for styles: Element Plus and ECharts set inline style attributes, but no
+# inline or third-party script is allowed.
+CONTENT_SECURITY_POLICY = (
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; "
+    "worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; "
+    "form-action 'self'; frame-ancestors 'none'"
+)
+# FastAPI's API reference pages load Swagger UI / ReDoc from a CDN with an
+# inline bootstrap script, so the policy above would leave them blank.
+CSP_EXEMPT_PATHS = {"/docs", "/docs/oauth2-redirect", "/redoc"}
+
 
 def is_cross_site(request: Request) -> bool:
     """True when a browser sent this request on behalf of another site.
@@ -47,4 +60,6 @@ def setup_security(app: FastAPI) -> None:
             response = await call_next(request)
         for name, value in SECURITY_HEADERS.items():
             response.headers.setdefault(name, value)
+        if request.url.path not in CSP_EXEMPT_PATHS:
+            response.headers.setdefault("Content-Security-Policy", CONTENT_SECURITY_POLICY)
         return response

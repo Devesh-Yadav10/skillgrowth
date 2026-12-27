@@ -10,6 +10,12 @@ from app import db as db_module
 from app.models import ActivityType, Settings
 
 
+@pytest.fixture(autouse=True)
+def secret_key(monkeypatch):
+    # Keeps app.crypto from generating data/secret.key in the repo checkout.
+    monkeypatch.setenv("SKILLGROWTH_SECRET_KEY", "test-secret-key")
+
+
 @pytest.fixture
 def engine():
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)

@@ -9,7 +9,30 @@ commit as the change, moved into a dated section when a release is cut).
 
 ## [Unreleased]
 
+### Security
+
+- The LLM API key is now encrypted in the database (`enc:v1:` + Fernet).
+  The key comes from `SKILLGROWTH_SECRET_KEY` or, by default,
+  `data/secret.key`, generated on first use. An existing plaintext key is
+  encrypted automatically at startup; nothing to do on upgrade. Adds the
+  `cryptography` dependency.
+- Every response now carries a Content-Security-Policy: scripts, images
+  and fetches only from the app's own origin. `/docs` and `/redoc` are
+  exempt so FastAPI's API reference keeps working.
+- Python dependencies are hash-pinned. Edit `requirements.in` /
+  `requirements-dev.in` and run `make lock` to regenerate
+  `requirements.txt` / `requirements-dev.txt`.
+- CI workflows no longer keep the checkout token on disk
+  (`persist-credentials: false`) and default to no permissions at the
+  workflow level.
+
 ### Changed
+
+- Skills: the Experience header no longer wraps, and the Proficiency
+  column no longer cuts off. The level's description now appears on hover.
+- Skill Network: labels break between words instead of mid-word, and sit
+  below their node.
+- `docs/ROADMAP.md` no longer points to a private issue tracker.
 
 - Resume Import's subtitle and file button now say PDF is accepted too
   (it has been since 0.5.0; only the label still said `.docx`).

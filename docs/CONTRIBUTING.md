@@ -38,9 +38,15 @@ is for running a built instance, not for iterating on code.
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -r requirements-dev.txt
 .venv/bin/uvicorn app.main:app --reload --port 8000
 ```
+
+Dependencies are hash-pinned: `requirements.txt` and `requirements-dev.txt`
+are generated, so pip refuses any package whose hash doesn't match. To add
+or bump one, edit `requirements.in` (runtime) or `requirements-dev.in`
+(tests and linters) and run `make lock`, which regenerates both with
+pip-tools through `uvx`. Commit the `.in` and `.txt` files together.
 
 The backend serves the API at `/api/*`. It will also try to serve
 `frontend/dist` if that directory exists (see `app/main.py`) — during

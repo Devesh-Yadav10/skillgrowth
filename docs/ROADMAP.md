@@ -92,8 +92,7 @@ rather than "probably fine, hasn't broken yet."
 
 - **External usage signal** — someone other than the maintainer running
   it, filing an issue, opening a PR, or the project appearing somewhere
-  like awesome-selfhosted (tracked separately as OpenProject milestones
-  `#895`/`#896`). This is a traction signal, not a technical readiness
+  like awesome-selfhosted. This is a traction signal, not a technical readiness
   one — a project can be technically 1.0-ready with zero outside users,
   and this project's `v1.0.0` decision doesn't have to wait on it. It's
   listed here because it's a common informal bar other maintainers use

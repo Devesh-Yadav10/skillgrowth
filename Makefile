@@ -1,4 +1,4 @@
-.PHONY: lint check up up-https
+.PHONY: lint check lock up up-https
 
 lint:
 	.venv/bin/ruff check .
@@ -9,6 +9,14 @@ check: lint
 	.venv/bin/pytest -q
 	cd frontend && npm run test
 	cd frontend && npm run build
+
+# Regenerate the hash-pinned requirements*.txt from requirements*.in.
+# pip refuses to install any package whose hash doesn't match, so a
+# tampered or swapped release on PyPI fails the install instead of running.
+LOCK = uvx --python 3.12 --from pip-tools pip-compile --quiet --generate-hashes --strip-extras --allow-unsafe
+lock:
+	$(LOCK) -o requirements.txt requirements.in
+	$(LOCK) -o requirements-dev.txt requirements-dev.in
 
 # Plain HTTP on :8000 (the default). Stops the HTTPS front if it was running.
 up:

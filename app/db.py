@@ -107,6 +107,7 @@ def default_activity_types() -> list:
 
 
 def init_db() -> None:
+    from app import crypto  # noqa: PLC0415 (app.crypto imports DATA_DIR from here)
     from app.models import ActivityType, Settings  # noqa: PLC0415 (avoid circular import at module load)
 
     SQLModel.metadata.create_all(engine)
@@ -140,8 +141,14 @@ def init_db() -> None:
     _ensure_index(engine, "consultmessage", "session_id")
     _ensure_search_index(engine)
     with Session(engine) as session:
-        if session.get(Settings, 1) is None:
+        settings = session.get(Settings, 1)
+        if settings is None:
             session.add(Settings(id=1))
+            session.commit()
+        elif settings.openai_api_key and not crypto.is_sealed(settings.openai_api_key):
+            # An API key saved before encryption at rest existed.
+            settings.openai_api_key = crypto.seal(settings.openai_api_key)
+            session.add(settings)
             session.commit()
         if session.exec(select(ActivityType)).first() is None:
             session.add_all(default_activity_types())

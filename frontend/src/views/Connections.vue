@@ -40,12 +40,29 @@ function onEdgeLengthChange(value) {
   localStorage.setItem(EDGE_LENGTH_KEY, String(value))
 }
 
+// Breaks at spaces so English labels never split mid-word (a long word
+// just runs past maxChars). Only words with non-ASCII characters, i.e.
+// space-less Japanese text, are cut by character count.
 function wrapLabel(text, maxChars) {
   if (!maxChars || text.length <= maxChars) return text
   const lines = []
-  for (let i = 0; i < text.length; i += maxChars) {
-    lines.push(text.slice(i, i + maxChars))
+  let line = ''
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const candidate = line ? `${line} ${word}` : word
+    if (candidate.length <= maxChars) {
+      line = candidate
+      continue
+    }
+    if (line) lines.push(line)
+    let rest = word
+    // eslint-disable-next-line no-control-regex
+    while (rest.length > maxChars && /[^\x00-\x7F]/.test(rest)) {
+      lines.push(rest.slice(0, maxChars))
+      rest = rest.slice(maxChars)
+    }
+    line = rest
   }
+  if (line) lines.push(line)
   return lines.join('\n')
 }
 
@@ -137,7 +154,7 @@ const graphOption = computed(() => {
         draggable: true,
         force: { repulsion: nodeRepulsion.value, edgeLength: edgeLength.value },
         categories,
-        label: { show: true, color: ink.value, fontSize: 14, lineHeight: 16 },
+        label: { show: true, position: 'bottom', color: ink.value, fontSize: 14, lineHeight: 16 },
         lineStyle: { color: 'source', opacity: 0.4, curveness: 0.1 },
         emphasis: { focus: 'adjacency', lineStyle: { width: 3 } },
         data: graph.value.nodes.map((n) => ({

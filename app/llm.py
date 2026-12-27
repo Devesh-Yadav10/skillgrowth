@@ -3,6 +3,7 @@ import json
 
 from openai import OpenAI
 
+from app import crypto
 from app.models import Settings
 
 MATCH_PROMPT = """あなたはキャリア・スキルの抽出アシスタントです。
@@ -85,7 +86,10 @@ class LLMRequestError(RuntimeError):
 
 
 def _client(settings: Settings) -> OpenAI:
-    return OpenAI(base_url=settings.openai_base_url, api_key=settings.openai_api_key or "not-needed")
+    # The stored key is encrypted at rest (app/crypto.py); this is the one
+    # place it's decrypted, right before use.
+    api_key = crypto.reveal(settings.openai_api_key)
+    return OpenAI(base_url=settings.openai_base_url, api_key=api_key or "not-needed")
 
 
 def _complete(settings: Settings, **kwargs):

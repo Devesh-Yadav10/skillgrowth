@@ -206,10 +206,13 @@ async function submitCsvImport() {
     </el-table-column>
     <el-table-column :label="t('skills.columnProficiency')" width="140">
       <template #default="{ row }">
-        <el-rate :model-value="row.proficiency || 0" disabled :texts="proficiencyTexts" show-text />
+        <!-- The level labels are sentences, too long for a table cell: shown on hover instead. -->
+        <el-tooltip :content="proficiencyTexts[row.proficiency - 1]" :disabled="!row.proficiency" placement="top">
+          <el-rate :model-value="row.proficiency || 0" disabled size="small" />
+        </el-tooltip>
       </template>
     </el-table-column>
-    <el-table-column :label="t('skills.columnExperience')" width="100">
+    <el-table-column :label="t('skills.columnExperience')" width="120" class-name="nowrap-col" label-class-name="nowrap-col">
       <template #default="{ row }">{{ formatExperience(row.experience_years) }}</template>
     </el-table-column>
     <el-table-column :label="t('skills.columnEvidence')" width="90">
@@ -292,6 +295,9 @@ async function submitCsvImport() {
 </template>
 
 <style scoped>
+:deep(.nowrap-col .cell) {
+  white-space: nowrap;
+}
 .header-row {
   display: flex;
   align-items: flex-start;

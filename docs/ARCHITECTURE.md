@@ -47,9 +47,15 @@ refuses text/plain bodies, but body-less POSTs (`reset-all`, `load-sample`,
 and cached Basic Auth credentials ride along. Not a token scheme because
 there's no session to bind a token to, and the frontend would need a
 bootstrap request for nothing `Sec-Fetch-Site` doesn't already give. It
-also adds `X-Content-Type-Options`, `X-Frame-Options` and
-`Referrer-Policy` to every response (no CSP yet — Element Plus and ECharts
-inject inline styles, so a useful policy needs its own testing pass).
+also adds `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`
+and a `Content-Security-Policy` (`CONTENT_SECURITY_POLICY`) to every
+response: scripts, images, fonts and fetches only from this origin, with
+`'unsafe-inline'` allowed for styles alone because Element Plus and
+ECharts set inline style attributes. A script injected through, say, a
+rendered resume snapshot therefore can't run even if it got past
+DOMPurify. `/docs` and `/redoc` (`CSP_EXEMPT_PATHS`) skip the CSP, since
+FastAPI's Swagger UI/ReDoc pages load from a CDN with an inline bootstrap
+script.
 Registered after `setup_basic_auth`, so it runs first and a cross-site
 request is refused before credentials are even checked.
 
@@ -112,7 +118,7 @@ app-wide gate) is intentionally unused here.
 **Dependency note**: `fastapi-mcp` 0.4.0 (latest on PyPI as of writing)
 still calls the `mcp` SDK's 1.x `Server(name, description)` positional
 constructor, which `mcp>=2.0` broke by making `description` keyword-only —
-`requirements.txt` pins `mcp` to a 1.x release and
+`requirements.in` pins `mcp` to a 1.x release and
 `.github/dependabot.yml` ignores `mcp>=2.0` until fastapi-mcp catches up
 with the 2.x API. Without this pin, `setup_mcp(app)` raises a `TypeError`
 at import time whenever the gate is enabled.
@@ -1198,7 +1204,7 @@ behaves; there's no equivalent of `build_resume_markdown`'s
 per-section `if ctx[...]:` guards.
 
 Requires the `docxtpl[subdoc]` extra (pulls in `docxcompose`) — see
-`requirements.txt`. Installing plain `docxtpl` without the extra makes
+`requirements.in`. Installing plain `docxtpl` without the extra makes
 `DocxTemplate.new_subdoc()` raise `ModuleNotFoundError` the first time a
 template is generated, not at import time, since `docxtpl` imports
 `docxcompose` lazily inside that one method.
@@ -1260,7 +1266,7 @@ run (see "Word-template resume export" above) — a failure mode that only
 exists in OOXML's paragraph/run structure. A plain-text Markdown file has
 no such structure, so `jinja2.Template(text).render(context)` (the
 `jinja2` package is already a direct dependency — see
-`requirements.txt` — since `docxtpl` depends on it transitively, but
+`requirements.in` — since `docxtpl` depends on it transitively, but
 this is the first place this codebase imports it directly) just works
 with ordinary tag syntax. The in-app tag reference panel on the Resume
 page shows this template's tags with plain `{{ ... }}`, distinct from
@@ -1455,6 +1461,24 @@ holds `openai_base_url` / `openai_api_key` / `llm_model` /
 completions endpoint, the same code path works against OpenAI, a hosted
 provider, or a local Ollama server exposing `/v1` — only the base URL and
 model name change.
+
+`openai_api_key` is encrypted at rest (`app/crypto.py`, Fernet from the
+`cryptography` package) and stored as `enc:v1:<token>`.
+`PUT /api/settings` seals it, and `app/llm.py::_client` is the only place
+that reveals it, right before building the SDK client. `reveal` passes an
+unsealed value through unchanged, so Test connection can still use a key
+typed into the form. `init_db()` seals a plaintext key left by an older
+version at startup.
+
+The key comes from `SKILLGROWTH_SECRET_KEY` when set (a Fernet key, or
+any passphrase, which is stretched with SHA-256). Otherwise it comes from
+`data/secret.key`, generated with `0600` permissions the first time a key
+is saved. This protects a copy of `skillgrowth.db` on its own (shared
+for a bug report, synced somewhere). With the default key file, the whole
+`data/` directory still contains both — the env var exists to keep the
+key elsewhere. If the key changes, the stored value can't be decrypted:
+`reveal` logs a warning and returns an empty key, and the user re-enters
+it in Settings rather than the app failing to start.
 
 ## Logging
 

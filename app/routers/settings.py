@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from sqlmodel import Session
 
-from app import llm
+from app import crypto, llm
 from app.db import get_session
 from app.models import Settings
 
@@ -40,7 +40,7 @@ def update_settings(payload: SettingsIn, session: Session = Depends(get_session)
     settings = session.get(Settings, 1)
     settings.openai_base_url = payload.openai_base_url
     if payload.openai_api_key != MASKED_KEY_PLACEHOLDER:
-        settings.openai_api_key = payload.openai_api_key
+        settings.openai_api_key = crypto.seal(payload.openai_api_key)
     settings.llm_model = payload.llm_model
     settings.llm_vision_model = payload.llm_vision_model
     settings.skill_extraction_enabled = payload.skill_extraction_enabled

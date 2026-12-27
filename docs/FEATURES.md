@@ -542,7 +542,9 @@ enough to be hard to scan.
   versa.
 - **LLM connection** — base URL, API key, text model, vision model, stored
   in the database and editable from the UI — no `.env` editing or restart
-  required. Works against any OpenAI-compatible chat completions endpoint:
+  required. The API key is encrypted in the database (with
+  `data/secret.key`, or `SKILLGROWTH_SECRET_KEY` if set), so a copy of the
+  database file alone doesn't reveal it. Works against any OpenAI-compatible chat completions endpoint:
   a cloud API or a local Ollama server. Once a key is set, the page never
   displays it again in plaintext — it shows a fixed placeholder instead,
   and saving other fields (or testing the connection) without retyping it
