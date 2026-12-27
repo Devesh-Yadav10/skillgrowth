@@ -64,6 +64,9 @@ commit as the change, moved into a dated section when a release is cut).
 
 ### Changed
 
+- README (English and Japanese): an **Upgrading** section — back up the
+  data folder, pull, restart; schema additions apply automatically.
+- `docker-compose.yml` explains how to bind the port to localhost only.
 - Form dialogs all have a Cancel button next to the primary one.
 - The UI language now starts from the browser's language (Japanese if it
   is Japanese) until you choose one in Settings, instead of always English.
@@ -86,6 +89,9 @@ commit as the change, moved into a dated section when a release is cut).
 
 ### Fixed
 
+- The skill network's display settings, the Activity month jump, the
+  consult agent picker and the language picker had no accessible name for
+  screen readers.
 - Creating a quick update, learning activity, certificate image or
   education/employment/project while the LLM was unreachable returned an
   error although the record had been saved, so retrying filed it twice; for

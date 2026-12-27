@@ -2,6 +2,11 @@ services:
   app:
     build: .
     ports:
+      # Reachable from every machine that can reach this host (e.g. your LAN,
+      # for phone use). Only using it on this machine, or behind the Caddy
+      # profile below? Bind to localhost instead:
+      #   - "127.0.0.1:8000:8000"
+      # Either way, set the Basic Auth values below before exposing it.
       - "8000:8000"
     volumes:
       - ./data:/app/data

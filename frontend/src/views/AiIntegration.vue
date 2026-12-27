@@ -155,6 +155,7 @@ async function runGapCheck() {
       v-model="agentId"
       clearable
       :placeholder="t('ai.consultAgentDefault')"
+      :aria-label="t('ai.consultAgentDefault')"
       class="consult-agent-select"
     >
       <el-option v-for="a in agents" :key="a.id" :label="agentName(a)" :value="a.id">

@@ -194,7 +194,13 @@ async function resetAllData() {
 
         <div class="appearance-row">
           <div class="appearance-label">{{ t('settings.languageHeader') }}</div>
-          <el-select :model-value="locale" @update:model-value="setLocale" size="small" class="lang-select">
+          <el-select
+            :model-value="locale"
+            size="small"
+            class="lang-select"
+            :aria-label="t('settings.languageHeader')"
+            @update:model-value="setLocale"
+          >
             <el-option value="en" label="English" />
             <el-option value="ja" label="日本語" />
           </el-select>

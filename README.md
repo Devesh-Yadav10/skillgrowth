@@ -348,6 +348,29 @@ Check it connected with `claude mcp list` or `/mcp` inside a session. Add
 project on your machine to see it, not just whichever one you ran `claude
 mcp add` from.
 
+### Upgrading
+
+All your data lives in `./data` (the SQLite database and uploaded files),
+outside the image, so upgrading is: back up, get the new version, restart.
+
+1. Stop the app and copy the data folder — the database is a live SQLite
+   file, so copy it while nothing is writing to it:
+   ```bash
+   docker compose stop app
+   cp -a data data.bak-$(date +%Y%m%d)
+   ```
+   (Settings → Data backup is a handy extra copy, but it holds certificate
+   images by path only, so the folder copy is the complete one.)
+2. Get the new version and start it:
+   ```bash
+   git pull && docker compose up --build -d          # cloned repo
+   docker pull ghcr.io/tkm112345/skillgrowth:latest  # prebuilt image, then re-run `docker run`
+   ```
+   Released images are also tagged by version (e.g. `:0.7.3`) if you'd
+   rather pin one; see [CHANGELOG.md](CHANGELOG.md) for what changed.
+3. That's it — new tables and columns are added to your existing database
+   automatically at startup. There's no separate migration step.
+
 ## Usage
 
 A typical first session looks like this:

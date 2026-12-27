@@ -432,6 +432,7 @@ const monthGroups = computed(() => {
     v-model="selectedMonth"
     clearable
     :placeholder="t('timeline.jumpToMonth')"
+    :aria-label="t('timeline.jumpToMonth')"
     class="month-jump"
     @change="reload"
   >

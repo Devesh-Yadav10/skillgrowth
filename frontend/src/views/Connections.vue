@@ -176,6 +176,7 @@ function onNodeClick(params) {
         <span>{{ t('connections.labelWrapChars') }}</span>
         <el-input-number
           v-model="labelWrapChars"
+          :aria-label="t('connections.labelWrapChars')"
           :min="1"
           :max="40"
           size="small"
@@ -187,6 +188,7 @@ function onNodeClick(params) {
         <span>{{ t('connections.nodeSpacing') }}</span>
         <el-input-number
           v-model="nodeRepulsion"
+          :aria-label="t('connections.nodeSpacing')"
           :min="20"
           :max="500"
           :step="10"
@@ -199,6 +201,7 @@ function onNodeClick(params) {
         <span>{{ t('connections.edgeLength') }}</span>
         <el-input-number
           v-model="edgeLength"
+          :aria-label="t('connections.edgeLength')"
           :min="20"
           :max="400"
           :step="10"

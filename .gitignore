@@ -8,6 +8,8 @@ data/uploads/*
 data/logs/*
 data/*.bak-*
 data/uploads.bak-*/
+# Whole-folder backups made by the README's "Upgrading" steps.
+data.bak-*/
 
 frontend/node_modules/
 frontend/dist/
@@ -28,3 +30,8 @@ myself/
 # to be committed with these extensions.
 *.doc
 *.docx
+
+# Local research notes and reports about personal documents (e.g. resume
+# analyses) — working material, not part of the project.
+reports/
+research_notes/
