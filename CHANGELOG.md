@@ -9,6 +9,10 @@ commit as the change, moved into a dated section when a release is cut).
 
 ## [Unreleased]
 
+### Changed
+
+- Add regression tests for LLM error and extraction warning toasts.
+
 ### Added
 
 - Export skill names and categories from the Skills page as a CSV file
