@@ -180,7 +180,9 @@ a blog post, anything worth not losing track of.
 - Both paths are deduplicated case-insensitively against existing skills.
 - **Export CSV** downloads the full list as `skills.csv`. It contains just the
   `name,category` columns, ready to open in a spreadsheet or import into
-  another skillgrowth instance.
+  another skillgrowth instance. A value starting with `=`, `+`, `-` or `@`
+  is written with a leading `'` so a spreadsheet shows it as text instead
+  of running it as a formula; import removes that `'` again.
 - **Edit** a skill's name or category directly — useful for fixing an
   LLM extraction mistake (a typo, a category you'd rather it sat under)
   without deleting and re-adding it. Renaming to a name that collides

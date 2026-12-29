@@ -72,6 +72,7 @@ export const api = {
     form.append('file', file)
     return requestForm('/skills/import-csv', form)
   },
+  exportSkillsCsv: () => requestBlob('/skills/export-csv'),
   getSkillActionCounts: () => request('/skills/action-counts'),
   getSkill: (id) => request(`/skills/${id}`),
   getSkillProjects: (id) => request(`/skills/${id}/projects`),

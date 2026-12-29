@@ -1,3 +1,5 @@
+import csv
+import io
 from datetime import date, datetime, timezone
 
 from sqlmodel import select
@@ -152,6 +154,34 @@ def test_export_csv_round_trips_names_and_categories(client):
     assert sorted((s["name"], s["category"]) for s in client.get("/api/skills").json()) == sorted(
         (s["name"], s["category"]) for s in skills
     )
+
+
+def test_export_csv_escapes_formula_cells_and_round_trips(client):
+    skills = [
+        {"name": "=HYPERLINK(1)", "category": "+Ops"},
+        {"name": "@mention", "category": "-Misc"},
+        {"name": "Plain", "category": "Technical"},
+    ]
+    created = [client.post("/api/skills", json=skill).json() for skill in skills]
+    exported = client.get("/api/skills/export-csv")
+
+    rows = list(csv.reader(io.StringIO(exported.content.decode("utf-8-sig"))))
+    assert sorted(rows[1:]) == sorted([["'=HYPERLINK(1)", "'+Ops"], ["'@mention", "'-Misc"], ["Plain", "Technical"]])
+
+    for skill in created:
+        client.delete(f"/api/skills/{skill['id']}")
+    files = {"file": ("skills.csv", exported.content, "text/csv")}
+    assert client.post("/api/skills/import-csv", files=files).status_code == 200
+    assert sorted((s["name"], s["category"]) for s in client.get("/api/skills").json()) == sorted(
+        (s["name"], s["category"]) for s in skills
+    )
+
+
+def test_import_csv_keeps_apostrophe_not_followed_by_formula_char(client):
+    files = {"file": ("skills.csv", "name,category\n'Quoted,Technical\n".encode(), "text/csv")}
+    client.post("/api/skills/import-csv", files=files)
+
+    assert [s["name"] for s in client.get("/api/skills").json()] == ["'Quoted"]
 
 
 def test_new_skill_defaults_to_included_in_resume(client):

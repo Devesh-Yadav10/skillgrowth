@@ -105,12 +105,27 @@ def set_skill_resume_inclusion(
     return skill
 
 
+# Spreadsheets treat a cell starting with one of these as a formula (CSV
+# injection). Export prefixes such cells with an apostrophe, which spreadsheets
+# hide, and import strips it again so an export still round-trips unchanged.
+_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _escape_csv_cell(value: str) -> str:
+    return "'" + value if value.startswith(_FORMULA_PREFIXES) else value
+
+
+def _unescape_csv_cell(value: str) -> str:
+    return value[1:] if value.startswith("'") and value[1:].startswith(_FORMULA_PREFIXES) else value
+
+
 @router.get("/export-csv", response_class=Response)
 def export_skills_csv(session: Session = Depends(get_session)) -> Response:
     output = io.StringIO(newline="")
     writer = csv.writer(output)
     writer.writerow(("name", "category"))
-    writer.writerows(session.exec(select(Skill.name, Skill.category).order_by(Skill.last_observed_at.desc())))
+    rows = session.exec(select(Skill.name, Skill.category).order_by(Skill.last_observed_at.desc()))
+    writer.writerows((_escape_csv_cell(name), _escape_csv_cell(category)) for name, category in rows)
     return Response(
         content=output.getvalue().encode("utf-8-sig"),
         media_type="text/csv",
@@ -126,8 +141,8 @@ def import_skills_csv(file: UploadFile = File(...), session: Session = Depends(g
     imported: list[Skill] = []
     skipped_rows = 0
     for row in reader:
-        name = (row.get("name") or "").strip()
-        category = (row.get("category") or "").strip()
+        name = _unescape_csv_cell(row.get("name") or "").strip()
+        category = _unescape_csv_cell(row.get("category") or "").strip()
         skill = upsert_skill(session, name, category)
         if skill:
             imported.append(skill)

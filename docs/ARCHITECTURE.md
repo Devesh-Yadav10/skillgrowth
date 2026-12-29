@@ -619,7 +619,12 @@ free text to extract from.
 `GET /api/skills/export-csv` reads just the name and category of each skill
 in the same order as the Skills page. It returns `skills.csv` as a UTF-8
 attachment with a byte order mark for spreadsheets. The importer already
-decodes `utf-8-sig`, so the same file works for re-import.
+decodes `utf-8-sig`, so the same file works for re-import. Cells starting
+with `=`, `+`, `-`, `@`, tab or carriage return are prefixed with `'` to
+stop spreadsheets evaluating them as formulas (CSV injection);
+`POST /api/skills/import-csv` strips a `'` only when it is followed by one
+of those characters, so an export round-trips unchanged and other leading
+apostrophes are kept.
 
 ### Resume import (draft-only, never auto-committed)
 

@@ -12,7 +12,9 @@ commit as the change, moved into a dated section when a release is cut).
 ### Added
 
 - Export skill names and categories from the Skills page as a CSV file
-  that can be imported into another skillgrowth instance.
+  that can be imported into another skillgrowth instance. Cells that a
+  spreadsheet would read as a formula (starting with `=`, `+`, `-`, `@`)
+  are prefixed with an apostrophe, which import strips again.
 
 ## [0.8.1] - 2026-12-27
 

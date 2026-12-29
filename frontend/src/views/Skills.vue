@@ -20,6 +20,7 @@ const editingSkillId = ref(null)
 const csvDialog = ref(false)
 const csvFile = ref(null)
 const importingCsv = ref(false)
+const exportingCsv = ref(false)
 const projects = ref([])
 const selectedProjectIds = ref([])
 // Only write project links back once they've actually been loaded, so a
@@ -178,6 +179,23 @@ async function submitCsvImport() {
     importingCsv.value = false
   }
 }
+
+async function exportCsv() {
+  exportingCsv.value = true
+  try {
+    const blob = await api.exportSkillsCsv()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'skills.csv'
+    a.click()
+    URL.revokeObjectURL(url)
+  } catch (e) {
+    ElMessage.error(t('skills.csvExportError', { error: e.message }))
+  } finally {
+    exportingCsv.value = false
+  }
+}
 </script>
 
 <template>
@@ -188,7 +206,7 @@ async function submitCsvImport() {
     </div>
     <div class="header-actions">
       <el-button @click="csvDialog = true">{{ t('skills.importCsv') }}</el-button>
-      <el-button tag="a" href="/api/skills/export-csv" download="skills.csv">{{ t('skills.exportCsv') }}</el-button>
+      <el-button :loading="exportingCsv" @click="exportCsv">{{ t('skills.exportCsv') }}</el-button>
       <el-button type="primary" @click="openAddDialog">{{ t('skills.add') }}</el-button>
     </div>
   </div>
